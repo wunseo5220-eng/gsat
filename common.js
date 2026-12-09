@@ -1,6 +1,6 @@
 // 공통 머리말·메뉴
 function mountHeader(active, title, sub){
-  const pages=[["index.html","🏠 시간표"],["warmup.html","⚡ 워밍업 계산"],["practice.html","📘 유형별 연습"],["mock.html","⏱️ 모의고사"]];
+  const pages=[["index.html","🏠 시간표"],["warmup.html","⚡ 워밍업 계산"],["practice.html","📘 유형별 연습"],["mock.html","⏱️ 모의고사"],["real.html","📝 실전연습"]];
   const h=document.createElement("header");
   h.innerHTML=`<div class="sky"><div class="hero">
     <div class="sign"><h1>${title}</h1></div>
