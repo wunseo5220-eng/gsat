@@ -120,3 +120,12 @@ svg.chart{display:block;max-width:560px;width:100%;height:auto;background:var(--
 svg.chart text{fill:var(--ink);font-family:inherit}
 .set{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 @media (prefers-color-scheme:dark){.expr,.box{background:#1d4058}}
+
+/* QR */
+.qrbtn{position:absolute;right:14px;top:14px;z-index:3;font:inherit;font-size:16px;color:var(--carrot);background:var(--card);border:3px solid var(--carrot);border-radius:14px;padding:4px 14px;cursor:pointer;box-shadow:0 3px 0 var(--carrot)}
+.qrbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+dialog#qr{border:4px solid var(--carrot);border-radius:24px;background:var(--card);color:var(--ink);text-align:center;padding:20px 24px;font-family:inherit}
+dialog#qr::backdrop{background:#0006}
+dialog#qr svg{width:min(70vw,280px);height:auto;display:block;margin:10px auto;border-radius:12px;background:#fff}
+dialog#qr p{margin:4px 0 12px;color:var(--sub)}
+.sky::before{right:84px}
