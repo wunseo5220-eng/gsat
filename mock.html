@@ -14,14 +14,11 @@
 
   <div id="setup" class="card accent">
     <div class="set" id="sets"></div>
-    <p style="margin:0 0 8px">2025 고시넷 5급 수험서의 기출유형 모의고사 구성을 따랐습니다. <span style="color:var(--sub)">(삼성 공식 구성 아님)</span></p>
-    <div class="row" style="gap:6px;margin-bottom:10px">
-      <span class="tag c">1~10 식의 값</span><span class="tag c">11~12 대소 비교</span><span class="tag c">13~15 기호 연산</span>
-      <span class="tag c">16~19 할푼리·비율</span><span class="tag c">20~30 응용수리</span><span class="tag c">31~40 자료해석</span>
-    </div>
-    <p class="star" style="margin:0 0 4px">수험서 기준: <span class="hl">40문항 · 15분</span> (문항당 약 22초). 실제 시험은 회차마다 다를 수 있습니다.</p>
+    <p style="margin:0 0 8px" id="srcNote"></p>
+    <div class="row" style="gap:6px;margin-bottom:10px" id="secTags"></div>
+    <p class="star" style="margin:0 0 4px">수험서 3종(고시넷·해커스·시대에듀) 모두 <span class="hl">40문항 · 15분</span>으로 구성했습니다. 유형별 문항 수와 순서는 출판사마다 다릅니다.</p>
     <p class="star" style="margin:0 0 4px">시간이 끝나면 자동으로 제출됩니다. 제출 전에는 정답이 보이지 않습니다.</p>
-    <p class="star" style="margin:0 0 14px"><span class="ul">30초 넘게 막히면 넘기고</span>, 앞 19문항(계산)을 먼저 확실히 잡습니다.</p>
+    <p class="star" style="margin:0 0 14px"><span class="ul">30초 넘게 막히면 넘기고</span>, 계산 문항을 먼저 확실히 잡습니다.</p>
     <div class="row">
       <span>제한 시간</span>
       <select id="min" style="font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;border:3px solid var(--line)">
@@ -52,18 +49,24 @@
     <div id="review"></div>
     <div class="row" style="justify-content:center"><button class="btn" onclick="location.reload()">처음으로</button></div>
   </div>
-  <p class="foot">문항 구성은 2025 고시넷 GSAT 5급 수험서를 참고했으며, 문제는 모두 새로 만든 연습용 문항입니다. 삼성은 시험 구성과 문제를 공개하지 않습니다.</p>
+  <p class="foot">문항 구성은 시중 GSAT 5급 수험서(고시넷·해커스·시대에듀)를 참고했으며, 문제는 모두 새로 만든 연습용 문항입니다. 삼성은 시험 구성과 문제를 공개하지 않습니다.</p>
 </main>
 <script src="common.js"></script>
 <script src="mock-data.js"></script>
+<script src="mock-data2.js"></script>
+<script src="rebalance.js"></script>
 <script>
 mountHeader("mock.html","타이머 모의고사","수험서 구성 기준 · 40문항");
 let cur=0,picks=[],total=0,end=0,iv=null,done=false;
 const qs=()=>MOCKS[cur].qs;
-function drawSets(){document.getElementById("sets").innerHTML=MOCKS.map((m,i)=>`<button class="btn ${i===cur?"":"sub"}" onclick="cur=${i};drawSets()">${m.name}</button>`).join("");
-  document.getElementById("ttl").textContent=`⏱️ 수리 ${MOCKS[cur].name} (40문항)`}
+const SRC={"고시넷형":"2025 고시넷","해커스형":"해커스 GSAT 5급","시대에듀형":"시대에듀(SD에듀) GSAT 5급"};
+const secsOf=()=>MOCKS[cur].secs||SECS;
+function drawSets(){document.getElementById("sets").innerHTML=MOCKS.map((m,i)=>`<button class="btn ${i===cur?"":"sub"}" onclick="cur=${i};drawSets()">${m.name.replace("모의고사 ","")} · ${m.src}</button>`).join("");
+  document.getElementById("ttl").textContent=`⏱️ 수리 ${MOCKS[cur].name} (40문항)`;
+  document.getElementById("srcNote").innerHTML=`${SRC[MOCKS[cur].src]} 수험서의 모의고사 구성을 참고했습니다. <span style="color:var(--sub)">(삼성 공식 구성 아님)</span>`;
+  document.getElementById("secTags").innerHTML=secsOf().map(s=>`<span class="tag c">${s[0]}~${s[1]} ${s[2]}</span>`).join("")}
 drawSets();
-function head(no){return SECS.find(s=>s[0]===no)}
+function head(no){return secsOf().find(s=>s[0]===no)}
 function qCard(p,i,mode){
   const no=i+1,h=head(no);
   let s=h?`<h2 style="font-size:20px;margin:22px 0 10px">📍 ${h[0]}~${h[1]}번 · ${h[2]}</h2>`:"";
@@ -113,7 +116,7 @@ function submit(){
   if(done)return;done=true;clearInterval(iv);
   const used=total-Math.max(0,Math.ceil((end-Date.now())/1000));
   const Q=qs(),n=Q.filter((p,i)=>picks[i]===p.ans).length;
-  const by={};Q.forEach((p,i)=>{const k=secOf(i+1);by[k]=by[k]||[0,0];by[k][1]++;if(picks[i]===p.ans)by[k][0]++});
+  const by={};Q.forEach((p,i)=>{const k=secsOf().find(s=>i+1>=s[0]&&i+1<=s[1])[2];by[k]=by[k]||[0,0];by[k][1]++;if(picks[i]===p.ans)by[k][0]++});
   document.getElementById("exam").classList.add("hide");
   document.getElementById("result").classList.remove("hide");
   document.getElementById("sc").textContent=`${n} / ${Q.length}`;
