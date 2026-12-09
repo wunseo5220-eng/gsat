@@ -10,18 +10,24 @@
 </head>
 <body>
 <main class="wrap">
-  <h2>⏱️ 수리 모의고사 1회 (20문항)</h2>
+  <h2 id="ttl">⏱️ 수리 모의고사 (40문항)</h2>
 
   <div id="setup" class="card accent">
-    <p style="margin:0 0 8px">구성: <span class="tag c">기본계산 8</span><span class="tag c">응용계산 8</span><span class="tag c">자료해석 4</span></p>
-    <p class="star" style="margin:0 0 4px">시간이 끝나면 <span class="hl">자동으로 제출</span>됩니다. 제출 전에는 정답이 보이지 않습니다.</p>
-    <p class="star" style="margin:0 0 14px"><span class="ul">30초 넘게 막히면 넘기고</span>, 남은 시간에 돌아옵니다.</p>
+    <div class="set" id="sets"></div>
+    <p style="margin:0 0 8px">실제 시험과 같은 순서입니다.</p>
+    <div class="row" style="gap:6px;margin-bottom:10px">
+      <span class="tag c">1~10 식의 값</span><span class="tag c">11~12 대소 비교</span><span class="tag c">13~15 기호 연산</span>
+      <span class="tag c">16~19 할푼리·비율</span><span class="tag c">20~30 응용수리</span><span class="tag c">31~40 자료해석</span>
+    </div>
+    <p class="star" style="margin:0 0 4px">실제 시험: <span class="hl">40문항 · 15분</span> (문항당 약 22초)</p>
+    <p class="star" style="margin:0 0 4px">시간이 끝나면 자동으로 제출됩니다. 제출 전에는 정답이 보이지 않습니다.</p>
+    <p class="star" style="margin:0 0 14px"><span class="ul">30초 넘게 막히면 넘기고</span>, 앞 19문항(계산)을 먼저 확실히 잡습니다.</p>
     <div class="row">
       <span>제한 시간</span>
       <select id="min" style="font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;border:3px solid var(--line)">
-        <option value="8">8분 (실전 속도)</option>
-        <option value="10" selected>10분 (권장)</option>
-        <option value="15">15분 (연습)</option>
+        <option value="15">15분 (실전)</option>
+        <option value="20">20분 (적응)</option>
+        <option value="30" selected>30분 (처음 풀 때)</option>
       </select>
       <button class="btn" onclick="start()">시험 시작</button>
     </div>
@@ -44,30 +50,46 @@
   <div id="result" class="hide">
     <div class="card accent score"><div>점수</div><div class="big" id="sc"></div><div id="detail" style="font-size:18px;margin-top:6px"></div></div>
     <div id="review"></div>
-    <div class="row" style="justify-content:center"><button class="btn" onclick="location.reload()">처음부터 다시</button></div>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="location.reload()">처음으로</button></div>
   </div>
+  <p class="foot">문제는 5급 수험서의 출제 구조를 바탕으로 새로 만든 연습용 문항입니다.</p>
 </main>
 <script src="common.js"></script>
-<script src="data.js"></script>
+<script src="mock-data.js"></script>
 <script>
-mountHeader("mock.html","타이머 모의고사","실전처럼 시간 재고 풀기");
-let picks=[],total=0,end=0,iv=null,done=false;
+mountHeader("mock.html","타이머 모의고사","실전 순서 · 40문항");
+let cur=0,picks=[],total=0,end=0,iv=null,done=false;
+const qs=()=>MOCKS[cur].qs;
+function drawSets(){document.getElementById("sets").innerHTML=MOCKS.map((m,i)=>`<button class="btn ${i===cur?"":"sub"}" onclick="cur=${i};drawSets()">${m.name}</button>`).join("");
+  document.getElementById("ttl").textContent=`⏱️ 수리 ${MOCKS[cur].name} (40문항)`}
+drawSets();
+function head(no){return SECS.find(s=>s[0]===no)}
+function qCard(p,i,mode){
+  const no=i+1,h=head(no);
+  let s=h?`<h2 style="font-size:20px;margin:22px 0 10px">📍 ${h[0]}~${h[1]}번 · ${h[2]}</h2>`:"";
+  let mark="";
+  if(mode==="review"){const ok=picks[i]===p.ans;mark=`<span class="mark">${ok?"⭕":picks[i]===null?"➖ 안 풂":"❌"}</span>`}
+  s+=`<div class="card"><div class="row" style="justify-content:space-between"><span class="tag">${no}번</span>${mark}</div><div class="q">${p.q}</div>
+    <div class="choices">${p.ch.map((c,j)=>{let cl="ch";
+      if(mode==="review"){if(j===p.ans)cl+=" ok";else if(picks[i]===j)cl+=" no"}else if(picks[i]===j)cl+=" pick";
+      return `<button class="${cl}" ${mode==="review"?"disabled":`onclick="pk(${i},${j})"`}><span class="n">${NUM[j]}</span>${c}</button>`}).join("")}</div>`;
+  if(mode==="review")s+=`<details style="margin-top:10px"><summary style="cursor:pointer;color:#c45a12">✏️ 풀이 보기</summary><div class="sol" style="margin-top:8px">${p.sol}</div></details>`;
+  return s+"</div>";
+}
 function start(){
   total=+document.getElementById("min").value*60;end=Date.now()+total*1000;
-  picks=Array(MOCK.length).fill(null);
+  picks=Array(qs().length).fill(null);
   document.getElementById("setup").classList.add("hide");
   document.getElementById("exam").classList.remove("hide");
   draw();iv=setInterval(tick,250);tick();
 }
-function draw(){
-  document.getElementById("list").innerHTML=MOCK.map((p,i)=>`<div class="card"><span class="tag">${i+1}번 · ${p.type}</span><div class="q">${p.q}</div>
-    <div class="choices">${p.ch.map((c,j)=>`<button class="ch ${picks[i]===j?"pick":""}" onclick="pk(${i},${j})"><span class="n">${NUM[j]}</span>${c}</button>`).join("")}</div></div>`).join("");
-}
-function pk(i,j){if(done)return;picks[i]=picks[i]===j?null:j;draw();tick();cancelAsk()}
+function draw(){document.getElementById("list").innerHTML=qs().map((p,i)=>qCard(p,i,"exam")).join("")}
+function pk(i,j){if(done)return;picks[i]=picks[i]===j?null:j;
+  const y=window.scrollY;draw();window.scrollTo(0,y);tick();cancelAsk()}
 function tick(){
   const s=Math.max(0,Math.ceil((end-Date.now())/1000));
   document.getElementById("left").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-  document.getElementById("cnt").textContent=`${picks.filter(x=>x!==null).length} / ${MOCK.length}`;
+  document.getElementById("cnt").textContent=`${picks.filter(x=>x!==null).length} / ${qs().length}`;
   document.getElementById("bar").style.width=(s/total*100)+"%";
   document.getElementById("tm").classList.toggle("warn",s<=60);
   if(s===0)submit();
@@ -90,19 +112,14 @@ function cancelAsk(){
 function submit(){
   if(done)return;done=true;clearInterval(iv);
   const used=total-Math.max(0,Math.ceil((end-Date.now())/1000));
-  const ok=MOCK.map((p,i)=>picks[i]===p.ans);
-  const n=ok.filter(Boolean).length;
-  const by={};MOCK.forEach((p,i)=>{by[p.type]=by[p.type]||[0,0];by[p.type][1]++;if(ok[i])by[p.type][0]++});
+  const Q=qs(),n=Q.filter((p,i)=>picks[i]===p.ans).length;
+  const by={};Q.forEach((p,i)=>{const k=secOf(i+1);by[k]=by[k]||[0,0];by[k][1]++;if(picks[i]===p.ans)by[k][0]++});
   document.getElementById("exam").classList.add("hide");
   document.getElementById("result").classList.remove("hide");
-  document.getElementById("sc").textContent=`${n} / ${MOCK.length}`;
+  document.getElementById("sc").textContent=`${n} / ${Q.length}`;
   document.getElementById("detail").innerHTML=Object.entries(by).map(([k,v])=>`<span class="tag c">${k} ${v[0]}/${v[1]}</span>`).join("")+
     `<div style="margin-top:6px">사용 시간 ${Math.floor(used/60)}분 ${used%60}초 · 안 푼 문제 ${picks.filter(x=>x===null).length}개</div>`;
-  document.getElementById("review").innerHTML=MOCK.map((p,i)=>`<div class="card"><div class="row" style="justify-content:space-between">
-      <span class="tag">${i+1}번 · ${p.type}</span><span class="mark">${ok[i]?"⭕":picks[i]===null?"➖ 안 풂":"❌"}</span></div>
-    <div class="q">${p.q}</div>
-    <div class="choices">${p.ch.map((c,j)=>`<button class="ch ${j===p.ans?"ok":picks[i]===j?"no":""}" disabled><span class="n">${NUM[j]}</span>${c}</button>`).join("")}</div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;color:#c45a12">✏️ 풀이 보기</summary><div class="sol" style="margin-top:8px">${p.sol}</div></details></div>`).join("");
+  document.getElementById("review").innerHTML=Q.map((p,i)=>qCard(p,i,"review")).join("");
   window.scrollTo({top:0,behavior:"smooth"});
 }
 </script>

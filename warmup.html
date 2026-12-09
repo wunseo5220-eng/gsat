@@ -36,7 +36,7 @@
 <script>
 mountHeader("warmup.html","워밍업 계산","수업 시작 10분 · 기본계산 속도 훈련");
 
-const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 function frac(n,d){const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`}
@@ -48,20 +48,25 @@ function numChoices(ans,step){
   return shuffle([...s]).map(fmt);
 }
 const gens=[
-  ()=>{const a=R(200,899),b=R(100,499),c=R(100,399);const ans=a+b-c;return{q:`${a} + ${b} − ${c}`,ans:fmt(ans),ch:numChoices(ans,10)}},
-  ()=>{const a=R(12,49),b=R(11,39);const ans=a*b;return{q:`${a} × ${b}`,ans:fmt(ans),ch:numChoices(ans,10)}},
-  ()=>{const b=R(3,16),ans=R(12,89);return{q:`${(b*ans).toLocaleString("ko-KR")} ÷ ${b}`,ans:fmt(ans),ch:numChoices(ans,2)}},
-  ()=>{const p=pick([5,10,15,20,25,30,40,75]),y=R(2,30)*20;const ans=y*p/100;return{q:`${y}의 ${p}%`,ans:fmt(ans),ch:numChoices(ans,ans>=40?4:1)}},
-  ()=>{const a=R(11,49)/10,b=pick([2,4,5,1.5,0.5]);const ans=+(a*b).toFixed(2);return{q:`${a} × ${b}`,ans:fmt(ans),ch:numChoices(ans,ans<5?0.2:1)}},
-  ()=>{const b=pick([2,3,4,5,6]),d=pick([3,4,6,8,10]);if(b===d)return gens[5]();const a=R(1,b-1),c=R(1,d-1);
+  ()=>{const a=RI(200,899),b=RI(100,499),c=RI(100,399);const ans=a+b-c;return{q:`${a} + ${b} − ${c}`,ans:fmt(ans),ch:numChoices(ans,10)}},
+  ()=>{const a=RI(12,49),b=RI(11,39);const ans=a*b;return{q:`${a} × ${b}`,ans:fmt(ans),ch:numChoices(ans,10)}},
+  ()=>{const b=RI(3,16),ans=RI(12,89);return{q:`${(b*ans).toLocaleString("ko-KR")} ÷ ${b}`,ans:fmt(ans),ch:numChoices(ans,2)}},
+  ()=>{const p=pick([5,10,15,20,25,30,40,75]),y=RI(2,30)*20;const ans=y*p/100;return{q:`${y}의 ${p}%`,ans:fmt(ans),ch:numChoices(ans,ans>=40?4:1)}},
+  ()=>{const a=RI(11,49)/10,b=pick([2,4,5,1.5,0.5]);const ans=+(a*b).toFixed(2);return{q:`${a} × ${b}`,ans:fmt(ans),ch:numChoices(ans,ans<5?0.2:1)}},
+  ()=>{const b=pick([2,3,4,5,6]),d=pick([3,4,6,8,10]);if(b===d)return gens[5]();const a=RI(1,b-1),c=RI(1,d-1);
     const ans=frac(a*d+c*b,b*d);const s=new Set([ans,`${a+c}/${b+d}`,frac(a*d+c*b+1,b*d),frac(a*d+c*b-1,b*d),frac(a*c,b*d)]);
     if(s.size<4)return gens[5]();
     const ch=shuffle([...s].filter(x=>x!==ans)).slice(0,3);ch.push(ans);
     return{q:`${a}/${b} + ${c}/${d}`,ans,ch:shuffle(ch)}},
+  ()=>{const [r,lb]=pick([[0.25,"2할 5푼"],[0.36,"3할 6푼"],[0.125,"1할 2푼 5리"],[0.4,"4할"],[0.05,"5푼"],[0.245,"2할 4푼 5리"],[0.08,"8푼"]]);const y=RI(2,40)*200;const ans=+(y*r).toFixed(2);
+    const ch=shuffle([ans,ans*10,ans/10,ans*100].map(v=>fmt(+v.toFixed(3))));return{q:`${y.toLocaleString("ko-KR")}의 ${lb}`,ans:fmt(ans),ch}},
+  ()=>{const a=RI(2,9),b=RI(2,9),c=RI(2,6);const ans=-a*b+c*c;const m=v=>String(v).replace("-","−");
+    const set=new Set([ans]);for(const v of [-a*b-c*c,a*b+c*c,ans+2,ans-2,ans+4])if(set.size<4)set.add(v);
+    return{q:`(−${a}) × ${b} + (−${c})<sup>2</sup>`,ans:m(ans),ch:shuffle([...set]).map(m)}},
 ];
 let probs=[],picks=[],t0=0,iv=null;
 function begin(){
-  probs=[];const order=shuffle([0,1,2,3,4,5,0,1,2,3]);
+  probs=[];const order=shuffle([0,1,2,3,4,5,6,7,6,7]);
   for(const g of order)probs.push(gens[g]());
   picks=Array(10).fill(null);
   document.getElementById("start").classList.add("hide");

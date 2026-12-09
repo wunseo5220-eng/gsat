@@ -19,8 +19,8 @@
 <script src="common.js"></script>
 <script src="data.js"></script>
 <script>
-mountHeader("practice.html","유형별 연습","응용계산 · 자료해석");
-let cur=(location.hash||"#salt").slice(1);if(!TYPES.find(t=>t.id===cur))cur="salt";
+mountHeader("practice.html","유형별 연습","계산 · 응용수리 · 자료해석");
+let cur=(location.hash||"#calc").slice(1);if(!TYPES.find(t=>t.id===cur))cur="calc";
 const state={};
 function render(){
   document.getElementById("tabs").innerHTML=TYPES.map(t=>`<button class="${t.id===cur?"on":""}" onclick="go('${t.id}')">${t.name}</button>`).join("");
