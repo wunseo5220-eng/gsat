@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유형별 연습 · GSAT 5급 수리</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <h2>📘 유형별 연습문제</h2>
+  <p class="lead">선지를 고른 뒤 <b>정답·풀이 보기</b>를 누르면 풀이 화면으로 넘어갑니다.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="card accent" id="tip"></div>
+  <div id="list"></div>
+</main>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script>
+mountHeader("practice.html","유형별 연습","응용계산 · 자료해석");
+let cur=(location.hash||"#salt").slice(1);if(!TYPES.find(t=>t.id===cur))cur="salt";
+const state={};
+function render(){
+  document.getElementById("tabs").innerHTML=TYPES.map(t=>`<button class="${t.id===cur?"on":""}" onclick="go('${t.id}')">${t.name}</button>`).join("");
+  const t=TYPES.find(x=>x.id===cur);
+  document.getElementById("tip").innerHTML=`<div style="font-size:19px;margin-bottom:6px">💡 ${t.name.replace(/^\S+\s/,"")} 핵심</div><div style="font-size:18px">${t.tip}</div>`;
+  const qs=PRACTICE.map((p,i)=>({...p,i})).filter(p=>p.type===cur);
+  document.getElementById("list").innerHTML=qs.map((p,k)=>card(p,k)).join("");
+}
+function card(p,k){
+  const s=state[p.i]||{};
+  if(s.sol){
+    const right=s.pick===p.ans;
+    return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span class="tag g">문제 ${k+1} · 정답 ${NUM[p.ans]} ${p.ch[p.ans]}</span>
+      ${s.pick!==undefined?`<span class="mark">${right?"⭕ 정답":"❌ 오답 (고른 답 "+NUM[s.pick]+")"}</span>`:""}</div>
+      <div class="sol"><h4>✏️ 풀이</h4>${p.sol}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sub" onclick="flip(${p.i},false)">← 문제로 돌아가기</button></div></div>`;
+  }
+  return `<div class="card"><span class="tag">문제 ${k+1}</span><div class="q">${p.q}</div>
+    <div class="choices">${p.ch.map((c,j)=>`<button class="ch ${s.pick===j?"pick":""}" onclick="pickIt(${p.i},${j})"><span class="n">${NUM[j]}</span>${c}</button>`).join("")}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="flip(${p.i},true)">정답·풀이 보기</button></div></div>`;
+}
+function pickIt(i,j){state[i]={...(state[i]||{}),pick:j};render()}
+function flip(i,v){state[i]={...(state[i]||{}),sol:v};render()}
+function go(id){cur=id;history.replaceState(null,"","#"+id);render()}
+render();
+</script>
+</body>
+</html>
