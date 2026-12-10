@@ -3,9 +3,10 @@
 const RECORD_URL = "";
 
 const recordReady = () => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(RECORD_URL);
-async function saveScore(name, score, sec){
+async function saveScore(rec){
+  // rec = {test, name, total, solved, correct, sec}
   // Apps Script는 다른 사이트의 응답 읽기를 막으므로 보내기만 합니다.
-  await fetch(RECORD_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name,score,sec})});
+  await fetch(RECORD_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)});
 }
 async function loadScores(){
   const r = await fetch(RECORD_URL+"?t="+Date.now());
@@ -15,3 +16,36 @@ async function loadScores(){
 }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const memo = { get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+
+// 결과 화면에 붙이는 '내 점수 기록하기' 상자 (모든 페이지 공용)
+// rec = {test, total, solved, correct, sec}
+function mountSave(box, rec){
+  if(!box) return;
+  if(!recordReady()){box.innerHTML="";return}
+  const wrong=rec.solved-rec.correct, score=Math.round(rec.correct/rec.total*100);
+  const m=Math.floor(rec.sec/60), s=rec.sec%60;
+  box.innerHTML=`<div style="border:3px solid #ff8a3d;border-radius:20px;padding:16px 18px;margin:14px 0;background:rgba(255,138,61,.06)">
+    <div style="font-size:19px;margin-bottom:10px">📈 내 점수 기록하기 <span style="font-size:14px;opacity:.7">· ${esc(rec.test)}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px;text-align:center">
+      ${[["시간 안에 푼 문제",rec.solved+" / "+rec.total],["맞은 문제",rec.correct],["틀린 문제",wrong],["점수",score+"점"],["걸린 시간",`${m}분 ${s}초`]]
+        .map(([k,v])=>`<div style="border:2px solid rgba(127,127,127,.25);border-radius:14px;padding:8px 6px"><div style="font-size:13px;opacity:.75">${k}</div><div style="font-size:22px;font-weight:700">${v}</div></div>`).join("")}
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input class="sv-who" maxlength="20" placeholder="번호 또는 별명 (실명 X)" style="font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:2px solid rgba(127,127,127,.4);flex:1;min-width:170px;background:transparent;color:inherit">
+      <button class="sv-btn" type="button" style="font:inherit;font-size:18px;border:0;border-radius:12px;padding:8px 20px;background:#ff8a3d;color:#fff;cursor:pointer">기록하기</button>
+    </div>
+    <div class="sv-msg" style="margin-top:8px;font-size:15px;opacity:.8"></div>
+    <div style="margin-top:6px;font-size:14px"><a href="record.html" style="color:#c45a12">우리 반 기록 보러 가기 →</a></div>
+  </div>`;
+  const who=box.querySelector(".sv-who"),btn=box.querySelector(".sv-btn"),msg=box.querySelector(".sv-msg");
+  who.value=memo.get("gsat-who");
+  btn.onclick=async()=>{
+    const n=who.value.trim();
+    if(!n){msg.textContent="번호나 별명을 입력하세요.";who.focus();return}
+    btn.disabled=true;btn.textContent="저장 중…";memo.set("gsat-who",n);
+    try{
+      await saveScore({test:rec.test,name:n,total:rec.total,solved:rec.solved,correct:rec.correct,sec:rec.sec});
+      btn.textContent="저장됨 ✅";msg.textContent=`${n} · ${rec.test} · ${score}점 기록했습니다.`;
+    }catch(e){btn.disabled=false;btn.textContent="다시 시도";msg.textContent="인터넷 연결을 확인하고 다시 눌러 주세요."}
+  };
+}

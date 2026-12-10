@@ -46,15 +46,17 @@
 
   <div id="result" class="hide">
     <div class="card accent score"><div>점수</div><div class="big" id="sc"></div><div id="detail" style="font-size:18px;margin-top:6px"></div></div>
+    <div id="saveBox"></div>
     <div id="review"></div>
     <div class="row" style="justify-content:center"><button class="btn" onclick="location.reload()">처음으로</button></div>
   </div>
   <p class="foot">문항 구성은 시중 GSAT 5급 수험서(고시넷·해커스·시대에듀)를 참고했으며, 문제는 모두 새로 만든 연습용 문항입니다. 삼성은 시험 구성과 문제를 공개하지 않습니다.</p>
 </main>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script src="mock-data.js"></script>
 <script src="mock-data2.js"></script>
 <script src="rebalance.js"></script>
+<script src="record-api.js?v=2"></script>
 <script>
 mountHeader("mock.html","타이머 모의고사","수험서 구성 기준 · 40문항");
 let cur=0,picks=[],total=0,end=0,iv=null,done=false;
@@ -121,7 +123,8 @@ function submit(){
   document.getElementById("result").classList.remove("hide");
   document.getElementById("sc").textContent=`${n} / ${Q.length}`;
   document.getElementById("detail").innerHTML=Object.entries(by).map(([k,v])=>`<span class="tag c">${k} ${v[0]}/${v[1]}</span>`).join("")+
-    `<div style="margin-top:6px">사용 시간 ${Math.floor(used/60)}분 ${used%60}초 · 안 푼 문제 ${picks.filter(x=>x===null).length}개</div>`;
+    `<div style="margin-top:6px">푼 문제 ${Q.length-picks.filter(x=>x===null).length} · 맞은 문제 ${n} · 틀린 문제 ${Q.length-picks.filter(x=>x===null).length-n} · 안 푼 문제 ${picks.filter(x=>x===null).length}<br>사용 시간 ${Math.floor(used/60)}분 ${used%60}초</div>`;
+  mountSave(document.getElementById("saveBox"),{test:MOCKS[cur].name,total:Q.length,solved:Q.length-picks.filter(x=>x===null).length,correct:n,sec:used});
   document.getElementById("review").innerHTML=Q.map((p,i)=>qCard(p,i,"review")).join("");
   window.scrollTo({top:0,behavior:"smooth"});
 }

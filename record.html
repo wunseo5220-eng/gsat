@@ -10,7 +10,7 @@
 <style>
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .stat .card{margin:0;text-align:center}
-.stat .v{font-size:34px;color:var(--carrot);line-height:1.2}
+.stat .v{font-size:28px;color:var(--carrot);line-height:1.2;white-space:nowrap}
 .stat .k{font-size:15px;color:var(--sub)}
 .tw{overflow-x:auto}
 table.t td.up{background:#e6f8ee}
@@ -23,8 +23,9 @@ select.sel{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;borde
 </head>
 <body>
 <main class="wrap">
-  <h2>📈 우리 반 워밍업 기록</h2>
-  <p class="lead">워밍업 계산 10문제를 풀고 기록한 점수입니다. 하루에 여러 번 풀면 <span class="hl">그날 가장 좋은 점수</span>로 표시합니다.</p>
+  <h2>📈 우리 반 기록</h2>
+  <p class="lead">워밍업·모의고사·실전연습을 풀고 학생들이 직접 기록한 결과입니다. 그래프와 기록표는 하루에 여러 번 풀면 <span class="hl">그날 가장 좋은 점수</span>로 표시합니다.</p>
+  <div class="tabs hide" id="tests"></div>
 
   <div id="off" class="card hide">기록 기능을 준비 중입니다. (선생님이 구글 시트를 연결하면 켜집니다.)</div>
   <div id="loading" class="card hide">기록을 불러오는 중…</div>
@@ -42,7 +43,7 @@ select.sel{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;borde
     <div class="card accent">
       <div style="font-size:19px">📊 날짜별 반 평균</div>
       <div id="classChart"></div>
-      <div class="legend">그날 기록한 학생들의 평균 점수 (10점 만점)</div>
+      <div class="legend">그날 기록한 학생들의 평균 점수 (100점 만점)</div>
     </div>
 
     <div class="card" id="topCard">
@@ -60,15 +61,20 @@ select.sel{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;borde
     </div>
 
     <div class="card">
-      <div style="font-size:19px;margin-bottom:6px">📋 전체 기록표</div>
-      <div class="tw"><table class="t" id="tbl"></table></div>
-      <div class="legend">점수 아래 작은 숫자는 걸린 시간 · <span style="background:#e6f8ee;padding:0 4px;border-radius:4px;color:#23804d">초록</span>은 이전 기록보다 점수가 오른 날</div>
+      <div style="font-size:19px;margin-bottom:6px">🕘 최근 기록 (전체)</div>
+      <div class="tw"><table class="t" id="raw" style="width:100%"></table></div>
     </div>
-    <div class="row" style="justify-content:center"><a class="btn" href="warmup.html" style="text-decoration:none">워밍업 풀러 가기</a></div>
+
+    <div class="card">
+      <div style="font-size:19px;margin-bottom:6px">📋 날짜별 기록표</div>
+      <div class="tw"><table class="t" id="tbl"></table></div>
+      <div class="legend">점수 아래: 맞은 문제 / 틀린 문제 / 안 푼 문제 · <span style="background:#e6f8ee;padding:0 4px;border-radius:4px;color:#23804d">초록</span>은 이전 기록보다 점수가 오른 날</div>
+    </div>
+    <div class="row" style="justify-content:center"><a class="btn" href="warmup.html" style="text-decoration:none">워밍업 풀러 가기</a><a class="btn sub" href="mock.html" style="text-decoration:none">모의고사 풀러 가기</a></div>
   </div>
 </main>
-<script src="common.js?v=3"></script>
-<script src="record-api.js"></script>
+<script src="common.js?v=4"></script>
+<script src="record-api.js?v=2"></script>
 <script>
 mountHeader("record.html","우리 반 기록","날마다 오르는 점수 보기");
 const $=id=>document.getElementById(id);
@@ -89,55 +95,64 @@ function line(labels,series,yMax,yStep,unit){
   return s+"</svg>";
 }
 
+let ALL=[],TEST="";
+const order=t=>t==="워밍업"?0:t.startsWith("모의고사")?1:t.startsWith("실전연습")?2:3;
 async function init(){
   if(!recordReady()){$("off").classList.remove("hide");return}
   $("loading").classList.remove("hide");
-  let rows;
-  try{rows=await loadScores()}catch(e){$("loading").classList.add("hide");$("err").classList.remove("hide");return}
+  try{ALL=(await loadScores()).filter(r=>r.name&&r.day&&r.test)}catch(e){$("loading").classList.add("hide");$("err").classList.remove("hide");return}
   $("loading").classList.add("hide");
-  if(!rows.length){$("off").textContent="아직 기록이 없습니다. 워밍업을 풀고 첫 기록을 남겨 보세요!";$("off").classList.remove("hide");return}
-
-  // 학생·날짜별 최고 기록 (점수 높은 것, 같으면 빠른 것)
+  if(!ALL.length){$("off").textContent="아직 기록이 없습니다. 문제를 풀고 첫 기록을 남겨 보세요!";$("off").classList.remove("hide");return}
+  const tests=[...new Set(ALL.map(r=>r.test))].sort((a,b)=>order(a)-order(b)||a.localeCompare(b,"ko",{numeric:true}));
+  TEST=tests.includes("워밍업")?"워밍업":tests[0];
+  const tb=$("tests");tb.classList.remove("hide");
+  const drawTabs=()=>{tb.innerHTML=tests.map(t=>`<button class="${t===TEST?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+    tb.querySelectorAll("button").forEach(b=>b.onclick=()=>{TEST=b.dataset.t;drawTabs();show()})};
+  drawTabs();show();
+}
+function show(){
+  const rows=ALL.filter(r=>r.test===TEST);
   const best={};
-  rows.forEach(r=>{if(!r.name||!r.day)return;const k=r.name+"\u0000"+r.day;const b=best[k];
-    if(!b||r.score>b.score||(r.score===b.score&&r.sec<b.sec))best[k]={...r}});
+  rows.forEach(r=>{const k=r.name+"\u0000"+r.day,b=best[k];
+    if(!b||r.score>b.score||(r.score===b.score&&r.sec<b.sec))best[k]=r});
   const recs=Object.values(best);
   const days=[...new Set(recs.map(r=>r.day))].sort();
   const names=[...new Set(recs.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true}));
   const get=(n,d)=>best[n+"\u0000"+d];
-
-  const avgS=days.map(d=>{const a=recs.filter(r=>r.day===d);return a.reduce((s,r)=>s+r.score,0)/a.length});
-  const avgT=days.map(d=>{const a=recs.filter(r=>r.day===d);return a.reduce((s,r)=>s+r.sec,0)/a.length/60});
+  const avg=(d,f)=>{const a=recs.filter(r=>r.day===d);return a.reduce((s,r)=>s+f(r),0)/a.length};
+  const avgS=days.map(d=>avg(d,r=>r.score));
 
   $("sDays").textContent=days.length+"일";
   $("sPeople").textContent=names.length+"명";
   $("sAvg").textContent=avgS[avgS.length-1].toFixed(1)+"점";
   const diff=avgS[avgS.length-1]-avgS[0];
   $("sDiff").textContent=days.length>1?(diff>=0?"+":"")+diff.toFixed(1)+"점":"—";
+  const ts=Math.round(avg(days[days.length-1],r=>r.sec));
+  $("sTime").textContent=`${Math.floor(ts/60)}:${String(ts%60).padStart(2,"0")}`;
 
-  $("classChart").innerHTML=line(days.map(md),[
-    {v:avgS,c:"#ff8a3d",label:v=>v.toFixed(1)}],10,2);
-  const t=avgT[avgT.length-1]*60;const ts=Math.round(t);$("sTime").textContent=`${Math.floor(ts/60)}:${String(ts%60).padStart(2,"0")}`;
+  $("classChart").innerHTML=line(days.map(md),[{v:avgS,c:"#ff8a3d",label:v=>v.toFixed(0)}],100,20);
 
-  // 향상 순위
   const ups=names.map(n=>{const ds=days.filter(d=>get(n,d));if(ds.length<2)return null;
     const f=get(n,ds[0]),l=get(n,ds[ds.length-1]);return{n,d:l.score-f.score,f:f.score,l:l.score,ts:f.sec-l.sec}})
     .filter(u=>u&&(u.d>0||(u.d===0&&u.ts>0))).sort((a,b)=>b.d-a.d||b.ts-a.ts).slice(0,3);
   $("top").innerHTML=ups.length?ups.map((u,i)=>`<div style="font-size:18px;margin:4px 0">${["🥇","🥈","🥉"][i]} ${esc(u.n)} <span class="hl">${u.f}점 → ${u.l}점</span>${u.ts>0?` <span class="legend">(${u.ts}초 단축)</span>`:""}</div>`).join(""):`<div class="legend">아직 2일 이상 기록한 학생이 없습니다.</div>`;
 
-  // 내 기록
   const sel=$("who");
   sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
   const saved=memo.get("gsat-who");if(names.includes(saved))sel.value=saved;
   const drawMe=()=>{const n=sel.value;
-    $("myChart").innerHTML=line(days.map(md),[{v:avgS,c:"#c9d8e3"},{v:days.map(d=>get(n,d)?.score??null),c:"#ff8a3d",label:v=>v+"점"}],10,2)+`<div class="legend">주황: 내 점수 · 회색: 반 평균</div>`};
+    $("myChart").innerHTML=line(days.map(md),[{v:avgS,c:"#c9d8e3"},{v:days.map(d=>get(n,d)?.score??null),c:"#ff8a3d",label:v=>v+"점"}],100,20)+`<div class="legend">주황: 내 점수 · 회색: 반 평균</div>`};
   sel.onchange=()=>{memo.set("gsat-who",sel.value);drawMe()};drawMe();
 
-  // 기록표
+  const tm=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  const raw=rows.slice().reverse().slice(0,50);
+  $("raw").innerHTML=`<tr><th>날짜</th><th>번호/별명</th><th>푼 문제</th><th>맞은 문제</th><th>틀린 문제</th><th>점수</th><th>걸린 시간</th></tr>`+
+    raw.map(r=>`<tr><td>${md(r.day)}</td><td>${esc(r.name)}</td><td>${r.solved} / ${r.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td class="best">${r.score}</td><td>${tm(r.sec)}</td></tr>`).join("");
+
   let h=`<tr><th>번호/별명</th>${days.map(d=>`<th>${md(d)}</th>`).join("")}</tr>`;
   names.forEach(n=>{let prev=null;h+=`<tr><td>${esc(n)}</td>`+days.map(d=>{const r=get(n,d);if(!r)return"<td>·</td>";
       const up=prev!=null&&r.score>prev;prev=r.score;
-      return `<td class="${up?"up":""}">${r.score}<small>${Math.floor(r.sec/60)}:${String(r.sec%60).padStart(2,"0")}</small></td>`}).join("")+"</tr>"});
+      return `<td class="${up?"up":""}">${r.score}<small>${r.correct} / ${r.wrong} / ${r.total-r.solved}</small></td>`}).join("")+"</tr>"});
   $("tbl").innerHTML=h;
   $("main").classList.remove("hide");
 }

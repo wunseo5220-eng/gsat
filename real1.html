@@ -188,6 +188,7 @@ mark{background:linear-gradient(transparent 45%,var(--hl) 45%);color:inherit;pad
 </style>
 <section class="res hide" id="res"></section>
 
+<script src="record-api.js?v=2"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -345,11 +346,13 @@ function result(auto){
       <div class="types"><h3>유형별 정답률</h3>${Object.entries(types).map(([k,v])=>{const p=Math.round(v.o/v.n*100);return `<div class="trow ${p<60?'weak':''}"><span>${k}</span><span class="tbar"><i style="width:${p}%"></i></span><span class="p">${v.o}/${v.n}</span></div>`}).join('')}</div>
     </div>
   </div>
+  <div id="saveBox"></div>
   <div class="acts"><button class="pri" id="again">처음부터 다시 풀기</button><a href="real.html" style="display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:inherit">실전연습 목록</a>${tot-ok?`<button id="wrong">틀린 문제만 다시 풀기 (${tot-ok}문항)</button>`:''}</div>
   <h2 style="margin:0 0 10px;font-size:22px">문항별 채점 · 해설</h2>
   <div class="filt">${[['all','전체'],['x','오답'],['n','미응답'],['o','정답']].map(([k,l])=>`<button data-f="${k}" class="${filt===k?'on':''}">${l}</button>`).join('')}</div>
   <div id="list"></div>`;
   $('res').classList.remove('hide');scrollTo(0,0);list();
+  if(typeof mountSave==='function')mountSave($('saveBox'),{test:tot===40?'실전연습(1)':'실전연습(1) 오답 다시',total:tot,solved:tot-un,correct:ok,sec:used});
 }
 function list(){
   const rows=set.filter(q=>{const m=ans[q.n],st=!m?'n':m===q.a?'o':'x';return filt==='all'||filt===st});
