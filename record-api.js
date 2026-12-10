@@ -1,6 +1,6 @@
 // 우리 반 기록: 구글 시트(Apps Script 웹 앱) 연결
 // 선생님이 배포한 웹 앱 주소를 아래 따옴표 안에 넣으면 기록 기능이 켜집니다.
-const RECORD_URL = "";
+const RECORD_URL = "https://script.google.com/macros/s/AKfycbwz_h6hbELP0Mdekn7cAwiA8I8qG6GsslmoVfYM-Wn_Lh4xEJFeIsHjXoibXstpSsjQ/exec";
 
 const recordReady = () => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(RECORD_URL);
 async function saveScore(rec){
