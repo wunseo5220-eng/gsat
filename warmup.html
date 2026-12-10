@@ -29,10 +29,19 @@
 
   <div id="result" class="hide">
     <div class="card accent score"><div>맞힌 문제</div><div class="big" id="sc"></div><div id="tt"></div></div>
-    <div class="row" style="justify-content:center"><button class="btn" onclick="begin()">새 문제로 다시</button></div>
+    <div class="card" id="saveCard">
+      <div style="font-size:19px;margin-bottom:8px">📈 오늘 점수 기록하기</div>
+      <div id="saveForm" class="row">
+        <input id="who" maxlength="20" placeholder="번호 또는 별명 (실명 X)" style="font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:3px solid var(--line);flex:1;min-width:180px;background:var(--card);color:var(--ink)">
+        <button class="btn" id="saveBtn" onclick="save()">기록하기</button>
+      </div>
+      <div id="saveMsg" style="margin-top:8px;color:var(--sub)"></div>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn sub" onclick="begin()">새 문제로 다시</button><a class="btn sub" href="record.html" style="text-decoration:none">우리 반 기록 보기</a></div>
   </div>
 </main>
-<script src="common.js?v=2"></script>
+<script src="common.js?v=3"></script>
+<script src="record-api.js"></script>
 <script>
 mountHeader("warmup.html","워밍업 계산","수업 시작 10분 · 기본계산 속도 훈련");
 
@@ -92,6 +101,19 @@ function grade(){
   document.getElementById("sc").textContent=`${n} / 10`;
   document.getElementById("tt").innerHTML=`걸린 시간 ${Math.floor(s/60)}분 ${s%60}초 ${s<=180?"· 목표 달성 ✅":"· 목표 3분"}`;
   document.getElementById("result").classList.remove("hide");
+  last={score:n,sec:s};
+  document.getElementById("saveCard").classList.toggle("hide",!recordReady());
+  document.getElementById("saveBtn").disabled=false;document.getElementById("saveBtn").textContent="기록하기";
+  document.getElementById("saveMsg").textContent="";
+  document.getElementById("who").value=memo.get("gsat-who");
+}
+let last=null;
+async function save(){
+  const who=document.getElementById("who").value.trim(),b=document.getElementById("saveBtn"),m=document.getElementById("saveMsg");
+  if(!who){m.textContent="번호나 별명을 입력하세요.";return}
+  b.disabled=true;b.textContent="저장 중…";memo.set("gsat-who",who);
+  try{await saveScore(who,last.score,last.sec);b.textContent="저장됨 ✅";m.textContent=`${who} · ${last.score}점 · ${last.sec}초 기록했습니다.`}
+  catch(e){b.disabled=false;b.textContent="다시 시도";m.textContent="인터넷 연결을 확인하고 다시 눌러 주세요."}
 }
 </script>
 </body>

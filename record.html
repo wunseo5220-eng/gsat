@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 기록 · G토피아</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat .card{margin:0;text-align:center}
+.stat .v{font-size:34px;color:var(--carrot);line-height:1.2}
+.stat .k{font-size:15px;color:var(--sub)}
+.tw{overflow-x:auto}
+table.t td.up{background:#e6f8ee}
+table.t td.best{font-weight:700}
+table.t td small{display:block;font-size:12px;color:var(--sub)}
+.legend{font-size:14px;color:var(--sub)}
+select.sel{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
+@media (prefers-color-scheme:dark){table.t td.up{background:#174a30}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h2>📈 우리 반 워밍업 기록</h2>
+  <p class="lead">워밍업 계산 10문제를 풀고 기록한 점수입니다. 하루에 여러 번 풀면 <span class="hl">그날 가장 좋은 점수</span>로 표시합니다.</p>
+
+  <div id="off" class="card hide">기록 기능을 준비 중입니다. (선생님이 구글 시트를 연결하면 켜집니다.)</div>
+  <div id="loading" class="card hide">기록을 불러오는 중…</div>
+  <div id="err" class="card hide">기록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>
+
+  <div id="main" class="hide">
+    <div class="stat">
+      <div class="card"><div class="v" id="sDays"></div><div class="k">기록한 날</div></div>
+      <div class="card"><div class="v" id="sPeople"></div><div class="k">참여 학생</div></div>
+      <div class="card"><div class="v" id="sAvg"></div><div class="k">최근 반 평균</div></div>
+      <div class="card"><div class="v" id="sDiff"></div><div class="k">첫날 대비</div></div>
+      <div class="card"><div class="v" id="sTime"></div><div class="k">최근 평균 시간 (분:초)</div></div>
+    </div>
+
+    <div class="card accent">
+      <div style="font-size:19px">📊 날짜별 반 평균</div>
+      <div id="classChart"></div>
+      <div class="legend">그날 기록한 학생들의 평균 점수 (10점 만점)</div>
+    </div>
+
+    <div class="card" id="topCard">
+      <div style="font-size:19px;margin-bottom:6px">🚀 많이 오른 학생</div>
+      <div id="top"></div>
+      <div class="legend">2일 이상 기록한 학생 중, 첫 기록보다 최근 기록이 많이 오른 순서</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div style="font-size:19px">🙋 내 기록 보기</div>
+        <select id="who" class="sel"></select>
+      </div>
+      <div id="myChart"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:19px;margin-bottom:6px">📋 전체 기록표</div>
+      <div class="tw"><table class="t" id="tbl"></table></div>
+      <div class="legend">점수 아래 작은 숫자는 걸린 시간 · <span style="background:#e6f8ee;padding:0 4px;border-radius:4px;color:#23804d">초록</span>은 이전 기록보다 점수가 오른 날</div>
+    </div>
+    <div class="row" style="justify-content:center"><a class="btn" href="warmup.html" style="text-decoration:none">워밍업 풀러 가기</a></div>
+  </div>
+</main>
+<script src="common.js?v=3"></script>
+<script src="record-api.js"></script>
+<script>
+mountHeader("record.html","우리 반 기록","날마다 오르는 점수 보기");
+const $=id=>document.getElementById(id);
+const md=d=>{const [,m,dd]=d.split("-");return `${+m}/${+dd}`};
+
+function line(labels,series,yMax,yStep,unit){
+  const W=600,H=260,L=40,R=14,T=16,B=34,pw=W-L-R,ph=H-T-B,n=labels.length;
+  const x=i=>L+(n===1?pw/2:pw*i/(n-1)),y=v=>T+ph-ph*v/yMax;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+  for(let v=0;v<=yMax;v+=yStep)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#cfe2ee"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end">${v}</text>`;
+  const every=Math.ceil(n/10);
+  labels.forEach((lb,i)=>{if(i%every===0||i===n-1)s+=`<text x="${x(i)}" y="${H-12}" font-size="12" text-anchor="middle">${esc(lb)}</text>`});
+  series.forEach(se=>{
+    const pts=se.v.map((v,i)=>v==null?null:[x(i),y(Math.min(v,yMax))]).filter(Boolean);
+    if(pts.length>1)s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${se.c}" stroke-width="3" stroke-linejoin="round"/>`;
+    se.v.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${x(i)}" cy="${y(Math.min(v,yMax))}" r="5" fill="${se.c}"/>`;if(se.label)s+=`<text x="${x(i)}" y="${y(Math.min(v,yMax))-9}" font-size="12" text-anchor="middle">${se.label(v)}</text>`});
+  });
+  return s+"</svg>";
+}
+
+async function init(){
+  if(!recordReady()){$("off").classList.remove("hide");return}
+  $("loading").classList.remove("hide");
+  let rows;
+  try{rows=await loadScores()}catch(e){$("loading").classList.add("hide");$("err").classList.remove("hide");return}
+  $("loading").classList.add("hide");
+  if(!rows.length){$("off").textContent="아직 기록이 없습니다. 워밍업을 풀고 첫 기록을 남겨 보세요!";$("off").classList.remove("hide");return}
+
+  // 학생·날짜별 최고 기록 (점수 높은 것, 같으면 빠른 것)
+  const best={};
+  rows.forEach(r=>{if(!r.name||!r.day)return;const k=r.name+"\u0000"+r.day;const b=best[k];
+    if(!b||r.score>b.score||(r.score===b.score&&r.sec<b.sec))best[k]={...r}});
+  const recs=Object.values(best);
+  const days=[...new Set(recs.map(r=>r.day))].sort();
+  const names=[...new Set(recs.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true}));
+  const get=(n,d)=>best[n+"\u0000"+d];
+
+  const avgS=days.map(d=>{const a=recs.filter(r=>r.day===d);return a.reduce((s,r)=>s+r.score,0)/a.length});
+  const avgT=days.map(d=>{const a=recs.filter(r=>r.day===d);return a.reduce((s,r)=>s+r.sec,0)/a.length/60});
+
+  $("sDays").textContent=days.length+"일";
+  $("sPeople").textContent=names.length+"명";
+  $("sAvg").textContent=avgS[avgS.length-1].toFixed(1)+"점";
+  const diff=avgS[avgS.length-1]-avgS[0];
+  $("sDiff").textContent=days.length>1?(diff>=0?"+":"")+diff.toFixed(1)+"점":"—";
+
+  $("classChart").innerHTML=line(days.map(md),[
+    {v:avgS,c:"#ff8a3d",label:v=>v.toFixed(1)}],10,2);
+  const t=avgT[avgT.length-1]*60;const ts=Math.round(t);$("sTime").textContent=`${Math.floor(ts/60)}:${String(ts%60).padStart(2,"0")}`;
+
+  // 향상 순위
+  const ups=names.map(n=>{const ds=days.filter(d=>get(n,d));if(ds.length<2)return null;
+    const f=get(n,ds[0]),l=get(n,ds[ds.length-1]);return{n,d:l.score-f.score,f:f.score,l:l.score,ts:f.sec-l.sec}})
+    .filter(u=>u&&(u.d>0||(u.d===0&&u.ts>0))).sort((a,b)=>b.d-a.d||b.ts-a.ts).slice(0,3);
+  $("top").innerHTML=ups.length?ups.map((u,i)=>`<div style="font-size:18px;margin:4px 0">${["🥇","🥈","🥉"][i]} ${esc(u.n)} <span class="hl">${u.f}점 → ${u.l}점</span>${u.ts>0?` <span class="legend">(${u.ts}초 단축)</span>`:""}</div>`).join(""):`<div class="legend">아직 2일 이상 기록한 학생이 없습니다.</div>`;
+
+  // 내 기록
+  const sel=$("who");
+  sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  const saved=memo.get("gsat-who");if(names.includes(saved))sel.value=saved;
+  const drawMe=()=>{const n=sel.value;
+    $("myChart").innerHTML=line(days.map(md),[{v:avgS,c:"#c9d8e3"},{v:days.map(d=>get(n,d)?.score??null),c:"#ff8a3d",label:v=>v+"점"}],10,2)+`<div class="legend">주황: 내 점수 · 회색: 반 평균</div>`};
+  sel.onchange=()=>{memo.set("gsat-who",sel.value);drawMe()};drawMe();
+
+  // 기록표
+  let h=`<tr><th>번호/별명</th>${days.map(d=>`<th>${md(d)}</th>`).join("")}</tr>`;
+  names.forEach(n=>{let prev=null;h+=`<tr><td>${esc(n)}</td>`+days.map(d=>{const r=get(n,d);if(!r)return"<td>·</td>";
+      const up=prev!=null&&r.score>prev;prev=r.score;
+      return `<td class="${up?"up":""}">${r.score}<small>${Math.floor(r.sec/60)}:${String(r.sec%60).padStart(2,"0")}</small></td>`}).join("")+"</tr>"});
+  $("tbl").innerHTML=h;
+  $("main").classList.remove("hide");
+}
+init();
+</script>
+</body>
+</html>
