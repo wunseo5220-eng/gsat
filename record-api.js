@@ -15,6 +15,8 @@ async function loadScores(){
   return j.rows;
 }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 사이트에 보이는 이름은 가운데 글자를 가림 (시트의 mask_와 같은 규칙)
+const maskName = n => {const c=Array.from(String(n));return c.length<=1?n:c.length===2?c[0]+"*":c[0]+"*".repeat(c.length-2)+c[c.length-1]};
 const CLASSES = ["1반","2반","3반"];
 const memo = { get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
 
@@ -35,10 +37,11 @@ function mountSave(box, rec){
       <select class="sv-cls" style="font:inherit;font-size:18px;padding:8px 10px;border-radius:12px;border:2px solid rgba(127,127,127,.4);background:transparent;color:inherit">
         <option value="">반 선택</option>${CLASSES.map(c=>`<option value="${c}">${c}</option>`).join("")}
       </select>
-      <input class="sv-who" maxlength="20" placeholder="번호 또는 별명 (실명 X)" style="font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:2px solid rgba(127,127,127,.4);flex:1;min-width:170px;background:transparent;color:inherit">
+      <input class="sv-who" maxlength="20" placeholder="이름" style="font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:2px solid rgba(127,127,127,.4);flex:1;min-width:170px;background:transparent;color:inherit">
       <button class="sv-btn" type="button" style="font:inherit;font-size:18px;border:0;border-radius:12px;padding:8px 20px;background:#ff8a3d;color:#fff;cursor:pointer">기록하기</button>
     </div>
     <div class="sv-msg" style="margin-top:8px;font-size:15px;opacity:.8"></div>
+    <div style="margin-top:4px;font-size:13px;opacity:.7">우리 반 기록 페이지에는 이름 가운데 글자가 가려져 보입니다 (예: 김*수).</div>
     <div style="margin-top:6px;font-size:14px"><a href="record.html" style="color:#c45a12">우리 반 기록 보러 가기 →</a></div>
   </div>`;
   const cls=box.querySelector(".sv-cls"),who=box.querySelector(".sv-who"),btn=box.querySelector(".sv-btn"),msg=box.querySelector(".sv-msg");
@@ -47,7 +50,7 @@ function mountSave(box, rec){
   btn.onclick=async()=>{
     const n=who.value.trim(),c=cls.value;
     if(!c){msg.textContent="반을 선택하세요.";cls.focus();return}
-    if(!n){msg.textContent="번호나 별명을 입력하세요.";who.focus();return}
+    if(!n){msg.textContent="이름을 입력하세요.";who.focus();return}
     btn.disabled=true;btn.textContent="저장 중…";memo.set("gsat-who",n);memo.set("gsat-cls",c);cls.disabled=true;
     try{
       await saveScore({cls:c,test:rec.test,name:n,total:rec.total,solved:rec.solved,correct:rec.correct,sec:rec.sec});

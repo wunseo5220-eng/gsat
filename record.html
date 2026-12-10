@@ -75,7 +75,7 @@ select.sel{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;borde
   </div>
 </main>
 <script src="common.js?v=4"></script>
-<script src="record-api.js?v=3"></script>
+<script src="record-api.js?v=4"></script>
 <script>
 mountHeader("record.html","우리 반 기록","날마다 오르는 점수 보기");
 const $=id=>document.getElementById(id);
@@ -117,7 +117,10 @@ async function init(){
   drawCls();show();
 }
 function show(){
-  const rows=ALL.filter(r=>r.test===TEST&&(CLS==="전체"||r.cls===CLS)).map(r=>({...r,who:`${r.cls} ${r.name}`}));
+  const rows=ALL.filter(r=>r.test===TEST&&(CLS==="전체"||r.cls===CLS)).map(r=>({...r,who:`${r.cls} ${r.name}`,id:r.key||`${r.cls} ${r.name}`}));
+  // 가려진 이름이 같은 다른 학생은 (2), (3)을 붙여 구분
+  const lab={},seen={};rows.forEach(r=>{if(lab[r.id])return;seen[r.who]=(seen[r.who]||0)+1;lab[r.id]=seen[r.who]>1?`${r.who} (${seen[r.who]})`:r.who});
+  rows.forEach(r=>r.who=lab[r.id]);
   if(!rows.length){$("main").classList.add("hide");$("off").textContent=`${CLS==="전체"?"":CLS+" "}${TEST} 기록이 아직 없습니다.`;$("off").classList.remove("hide");return}
   $("off").classList.add("hide");
   const best={};
@@ -154,17 +157,17 @@ function show(){
 
   const sel=$("who");
   sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
-  const saved=memo.get("gsat-cls")+" "+memo.get("gsat-who");if(names.includes(saved))sel.value=saved;
+  const saved=memo.get("gsat-cls")+" "+maskName(memo.get("gsat-who"));if(names.includes(saved))sel.value=saved;
   const drawMe=()=>{const n=sel.value;
     $("myChart").innerHTML=line(days.map(md),[{v:avgS,c:"#c9d8e3"},{v:days.map(d=>get(n,d)?.score??null),c:"#ff8a3d",label:v=>v+"점"}],100,20)+`<div class="legend">주황: 내 점수 · 회색: 반 평균</div>`};
   sel.onchange=drawMe;drawMe();
 
   const tm=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
   const raw=rows.slice().reverse().slice(0,50);
-  $("raw").innerHTML=`<tr><th>날짜</th><th>반</th><th>번호/별명</th><th>푼 문제</th><th>맞은 문제</th><th>틀린 문제</th><th>점수</th><th>걸린 시간</th></tr>`+
-    raw.map(r=>`<tr><td>${md(r.day)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${r.solved} / ${r.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td class="best">${r.score}</td><td>${tm(r.sec)}</td></tr>`).join("");
+  $("raw").innerHTML=`<tr><th>날짜</th><th>반</th><th>이름</th><th>푼 문제</th><th>맞은 문제</th><th>틀린 문제</th><th>점수</th><th>걸린 시간</th></tr>`+
+    raw.map(r=>`<tr><td>${md(r.day)}</td><td>${esc(r.cls)}</td><td>${esc(r.who.slice(r.cls.length+1))}</td><td>${r.solved} / ${r.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td class="best">${r.score}</td><td>${tm(r.sec)}</td></tr>`).join("");
 
-  let h=`<tr><th>반 · 번호/별명</th>${days.map(d=>`<th>${md(d)}</th>`).join("")}</tr>`;
+  let h=`<tr><th>반 · 이름</th>${days.map(d=>`<th>${md(d)}</th>`).join("")}</tr>`;
   names.forEach(n=>{let prev=null;h+=`<tr><td>${esc(n)}</td>`+days.map(d=>{const r=get(n,d);if(!r)return"<td>·</td>";
       const up=prev!=null&&r.score>prev;prev=r.score;
       return `<td class="${up?"up":""}">${r.score}<small>${r.correct} / ${r.wrong} / ${r.total-r.solved}</small></td>`}).join("")+"</tr>"});
