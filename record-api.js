@@ -4,7 +4,7 @@ const RECORD_URL = "";
 
 const recordReady = () => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(RECORD_URL);
 async function saveScore(rec){
-  // rec = {test, name, total, solved, correct, sec}
+  // rec = {cls, test, name, total, solved, correct, sec}
   // Apps Script는 다른 사이트의 응답 읽기를 막으므로 보내기만 합니다.
   await fetch(RECORD_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)});
 }
@@ -15,6 +15,7 @@ async function loadScores(){
   return j.rows;
 }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CLASSES = ["1반","2반","3반"];
 const memo = { get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
 
 // 결과 화면에 붙이는 '내 점수 기록하기' 상자 (모든 페이지 공용)
@@ -31,21 +32,26 @@ function mountSave(box, rec){
         .map(([k,v])=>`<div style="border:2px solid rgba(127,127,127,.25);border-radius:14px;padding:8px 6px"><div style="font-size:13px;opacity:.75">${k}</div><div style="font-size:22px;font-weight:700">${v}</div></div>`).join("")}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select class="sv-cls" style="font:inherit;font-size:18px;padding:8px 10px;border-radius:12px;border:2px solid rgba(127,127,127,.4);background:transparent;color:inherit">
+        <option value="">반 선택</option>${CLASSES.map(c=>`<option value="${c}">${c}</option>`).join("")}
+      </select>
       <input class="sv-who" maxlength="20" placeholder="번호 또는 별명 (실명 X)" style="font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:2px solid rgba(127,127,127,.4);flex:1;min-width:170px;background:transparent;color:inherit">
       <button class="sv-btn" type="button" style="font:inherit;font-size:18px;border:0;border-radius:12px;padding:8px 20px;background:#ff8a3d;color:#fff;cursor:pointer">기록하기</button>
     </div>
     <div class="sv-msg" style="margin-top:8px;font-size:15px;opacity:.8"></div>
     <div style="margin-top:6px;font-size:14px"><a href="record.html" style="color:#c45a12">우리 반 기록 보러 가기 →</a></div>
   </div>`;
-  const who=box.querySelector(".sv-who"),btn=box.querySelector(".sv-btn"),msg=box.querySelector(".sv-msg");
+  const cls=box.querySelector(".sv-cls"),who=box.querySelector(".sv-who"),btn=box.querySelector(".sv-btn"),msg=box.querySelector(".sv-msg");
   who.value=memo.get("gsat-who");
+  if(CLASSES.includes(memo.get("gsat-cls")))cls.value=memo.get("gsat-cls");
   btn.onclick=async()=>{
-    const n=who.value.trim();
+    const n=who.value.trim(),c=cls.value;
+    if(!c){msg.textContent="반을 선택하세요.";cls.focus();return}
     if(!n){msg.textContent="번호나 별명을 입력하세요.";who.focus();return}
-    btn.disabled=true;btn.textContent="저장 중…";memo.set("gsat-who",n);
+    btn.disabled=true;btn.textContent="저장 중…";memo.set("gsat-who",n);memo.set("gsat-cls",c);cls.disabled=true;
     try{
-      await saveScore({test:rec.test,name:n,total:rec.total,solved:rec.solved,correct:rec.correct,sec:rec.sec});
-      btn.textContent="저장됨 ✅";msg.textContent=`${n} · ${rec.test} · ${score}점 기록했습니다.`;
-    }catch(e){btn.disabled=false;btn.textContent="다시 시도";msg.textContent="인터넷 연결을 확인하고 다시 눌러 주세요."}
+      await saveScore({cls:c,test:rec.test,name:n,total:rec.total,solved:rec.solved,correct:rec.correct,sec:rec.sec});
+      btn.textContent="저장됨 ✅";msg.textContent=`${c} ${n} · ${rec.test} · ${score}점 기록했습니다.`;
+    }catch(e){btn.disabled=false;cls.disabled=false;btn.textContent="다시 시도";msg.textContent="인터넷 연결을 확인하고 다시 눌러 주세요."}
   };
 }
