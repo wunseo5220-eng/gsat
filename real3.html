@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실전연습(3) · G토피아</title>
+<meta name="claude:search" content="온라인 GSAT 형식을 본뜬 수리능력 40문항 모의 응시 웹앱. 제한시간 타이머, 한 문항씩 보는 문제 화면, 옆의 OMR식 답안 표기란으로 풀고 제출하면 자동 채점과 유형별 정답률, 문항별 해설을 보여준다. 문제집 2회 기출유형의 구성을 따라 새로 만든 변형 문제로 구성된 CBT 연습 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 CBT 시험 화면, 사무적인 문구
+   IDEA: 컴퓨터 시험 응시 화면 + 옆에 놓인 OMR 답안지
+   PICTURE: 문제 카드 자체가 화면의 중심, OMR 격자가 오른쪽
+   COLOUR/TYPE: 흰 바탕, 청록 헤더 #0f5e63, 형광 노랑 강조 #ffe45c, 오답 빨강 / Noto Sans KR
+   LAYOUT: 상단 고정 바, 문제(좌) + 답안표기란(우), 600px 이하 세로 배치 */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f1,#121717);--card:light-dark(#fff,#1b2222);--ink:light-dark(#1b2424,#e6eeec);--mute:light-dark(#5e6e6c,#9aaba8);--line:light-dark(#d5dedc,#2e3a3a);--main:#0f5e63;--main2:light-dark(#e2f0ee,#16393a);--hl:light-dark(#ffe45c,#7a6a10);--ok:light-dark(#127a4a,#4cd18e);--bad:light-dark(#d1342b,#ff6b60);--sel:light-dark(#0f5e63,#2fa3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.hide{display:none!important}
+mark{background:linear-gradient(transparent 45%,var(--hl) 45%);color:inherit;padding:0 2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.start{max-width:720px;margin:0 auto;padding:clamp(28px,6vw,72px) 18px}
+.start h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.start .sub{color:var(--mute);margin:0 0 26px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 24px -16px #0f5e6355}
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.spec div{background:var(--main2);border-radius:12px;padding:12px 14px}
+.spec b{display:block;font-size:26px;color:var(--sel);line-height:1.2}
+.spec span{font-size:13px;color:var(--mute)}
+.rules{margin:0 0 22px;padding-left:20px}.rules li{margin:4px 0}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+.big{display:block;width:100%;background:var(--main);color:#fff;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:700;min-height:52px}
+.big:hover{filter:brightness(1.1)}
+</style>
+<section id="start" class="start">
+  <a href="real.html" style="display:inline-block;margin-bottom:14px;color:var(--sel);font-weight:700;text-decoration:none">← G토피아 실전연습 목록</a>
+  <h1>실전연습(3) · 수리능력</h1>
+  <p class="sub">2025 고시넷 2회 기출유형의 구성을 따라 새로 만든 수리 변형 문제</p>
+  <div class="sheet">
+    <div class="spec">
+      <div><b>40</b><span>문항</span></div>
+      <div><b id="limitTxt">15분</b><span>제한시간</span></div>
+      <div><b>4지</b><span>선다형</span></div>
+    </div>
+    <ol class="rules">
+      <li>화면에는 <mark>한 번에 한 문항</mark>이 나옵니다. 오른쪽 답안 표기란에서 바로 마킹해도 됩니다.</li>
+      <li>키보드 <b>1~4</b>로 답 선택, <b>← →</b>로 이전·다음 문항 이동.</li>
+      <li>헷갈리는 문항은 <b>☆ 검토</b>로 표시해 두었다가 다시 볼 수 있습니다.</li>
+      <li>시간이 끝나면 <mark>자동으로 제출</mark>되고 채점 결과와 해설이 나옵니다.</li>
+    </ol>
+    <button class="big" id="go">응시 시작</button>
+    <p class="note">문항 수와 제한시간은 문제집 표기(40문항/15분)를 따른 것이며, 실제 시험 구성과 다를 수 있습니다. 자료해석의 통계는 연습용 가상 자료입니다.</p>
+  </div>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.top .ttl{font-weight:700;margin-right:auto;font-size:15px}
+.top .cnt{font-size:14px;opacity:.9}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px;background:#ffffff1f;border-radius:10px;padding:2px 12px;white-space:nowrap}
+.timer.warn{background:#d1342b;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.6}}
+.submit{background:var(--hl);color:#1b2424;border:0;border-radius:10px;padding:8px 16px;font-weight:700;min-height:44px}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;max-width:1240px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+@media(max-width:860px){.exam{grid-template-columns:minmax(0,1fr)}}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);min-height:460px;display:flex;flex-direction:column}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.qno{font-size:28px;font-weight:800;color:var(--sel)}
+.tag{font-size:12px;background:var(--main2);color:var(--sel);border-radius:99px;padding:3px 10px;font-weight:700}
+.flag{margin-left:auto;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px}
+.flag.on{background:var(--hl);border-color:transparent;color:#1b2424;font-weight:700}
+.dir{font-weight:700;margin:0 0 10px}
+.box{border:1px solid var(--line);border-left:5px solid var(--sel);border-radius:10px;padding:16px;margin:0 0 16px;text-align:center;font-size:19px;overflow-x:auto}
+.box.left{text-align:left;font-size:16px}
+.stem{font-weight:700;font-size:17px;margin:0 0 16px}
+.choices{display:grid;gap:10px;margin-top:auto;padding-top:6px}
+.choices.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.choices.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.choices.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.c2{grid-template-columns:minmax(0,1fr)}}
+.ch{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;font-size:16px}
+.ch:hover{border-color:var(--sel)}
+.ch .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-size:14px;font-weight:700}
+.ch.on{border-color:var(--sel);background:var(--main2)}
+.ch.on .n{background:var(--sel);border-color:var(--sel);color:#fff}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.nav .nx{background:var(--main);color:#fff;border:0}
+.nav button:disabled{opacity:.4;cursor:default}
+/* math */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.9em;line-height:1.15}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.rt{border-top:1.5px solid currentColor;padding:0 2px}
+/* data */
+.dt{border-collapse:collapse;margin:0 auto;font-size:14px;white-space:nowrap}
+.dt th,.dt td{border:1px solid var(--line);padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.dt th{background:var(--main2);text-align:center;font-weight:700}
+.dt td.l{text-align:center}
+.cap{font-weight:700;margin:0 0 6px;text-align:center}
+.unit{font-size:12px;color:var(--mute);text-align:right;margin:0 0 4px}
+.chart{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.chart text{fill:var(--ink);font-size:11px;font-family:inherit}
+.chart.wide{max-width:660px;min-width:500px}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--mute);margin-right:4px;vertical-align:-1px}
+.say{text-align:left;font-size:15px;margin:10px 0 0;padding:0;list-style:none}.say li{margin:4px 0}
+.opt{font-size:15px}
+</style>
+<header class="top hide" id="bar">
+  <span class="ttl">실전연습(3) · 수리능력</span>
+  <span class="cnt" id="cnt"></span>
+  <span class="timer" id="timer">15:00</span>
+  <button class="submit" id="sub">답안 제출</button>
+</header>
+
+<style>
+.omr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;align-self:start;position:sticky;top:76px}
+@media(max-width:860px){.omr{position:static}}
+.omr h3{margin:0 0 4px;font-size:15px}
+.omr .st{font-size:13px;color:var(--mute);margin:0 0 10px}
+.og{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 10px;max-height:62vh;overflow:auto}
+@media(max-width:860px){.og{max-height:none;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.orow{display:flex;align-items:center;gap:3px;padding:2px 3px;border-radius:6px}
+.orow.cur{background:var(--main2)}
+.orow .k{width:28px;font-size:12px;font-weight:700;text-align:left;background:none;border:0;padding:0;font-variant-numeric:tabular-nums}
+.orow.fl .k{color:#c08a00}
+.ob{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--mute);background:none;font-size:10px;padding:0;display:grid;place-items:center;color:var(--mute)}
+.ob.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+</style>
+<main class="exam hide" id="exam">
+  <section class="qcard" id="qcard"></section>
+  <aside class="omr">
+    <h3>답안 표기란</h3>
+    <p class="st" id="ost"></p>
+    <div class="og" id="og"></div>
+  </aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:20;padding:16px}
+.mbox{background:var(--card);border-radius:16px;padding:24px;max-width:400px;width:100%}
+.mbox h3{margin:0 0 8px}.mbox p{margin:0 0 18px;color:var(--mute)}
+.mbtn{display:flex;gap:10px}.mbtn button{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.mbtn .y{background:var(--main);color:#fff;border:0}
+</style>
+<div class="modal hide" id="modal"><div class="mbox"><h3 id="mt"></h3><p id="mp"></p><div class="mbtn"><button id="mn">계속 풀기</button><button class="y" id="my">제출하기</button></div></div></div>
+
+<style>
+.res{max-width:1000px;margin:0 auto;padding:clamp(24px,4vw,48px) max(3vw,14px) 60px}
+.score{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}}
+.ring{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+.ring div{width:132px;height:132px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:44px;color:var(--sel)}.ring span{font-size:13px;color:var(--mute)}
+.kv{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.kv div{background:var(--main2);border-radius:10px;padding:8px 14px;font-size:14px}.kv b{font-size:18px;margin-left:4px}
+.types h3{margin:0 0 8px;font-size:16px}
+.trow{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.tbar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--sel);border-radius:99px}
+.trow .p{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trow.weak .tbar i{background:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
+.acts button{min-height:46px;border-radius:12px;padding:0 18px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.acts .pri{background:var(--main);color:#fff;border:0}
+.filt{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.filt button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px}
+.filt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.item>summary{list-style:none;display:grid;grid-template-columns:52px 46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;cursor:pointer;min-height:52px}
+.item>summary::-webkit-details-marker{display:none}
+.mk{font-size:22px;font-weight:800;text-align:center}.mk.o{color:var(--ok)}.mk.x{color:var(--bad)}.mk.n{color:var(--mute)}
+.inum{font-weight:800}
+.ityp{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ians{font-size:14px;white-space:nowrap}
+.ibody{padding:4px 18px 18px;border-top:1px dashed var(--line)}
+.ibody .choices{margin-top:12px}
+.ch.right{border-color:var(--ok);background:light-dark(#e5f6ec,#143523)}
+.ch.right .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.wrong{border-color:var(--bad);background:light-dark(#fdeceb,#3a1a18)}
+.exp{margin-top:14px;background:var(--main2);border-radius:12px;padding:14px 16px;font-size:15px}
+.exp b.h{display:block;margin-bottom:4px}
+</style>
+<section class="res hide" id="res"></section>
+
+<script src="record-api.js?v=5"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const N='①②③④';
+const f=(a,b,neg)=>`${neg?'−':''}<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const r=x=>`√<span class="rt">${x}</span>`;
+
+function groupChart(years,ser,max,step,opt={}){
+  const W=620,H=296,L=48,T=26,B=256,ph=B-T,g=(W-L-8)/years.length,bw=Math.min(34,g*(ser.length>2?.95:.8)/ser.length),fs=ser.length>2?10:11,y=v=>B-v*ph/max;
+  let s=`<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.name||''}">`;
+  for(let v=0;v<=max;v+=step)s+=`<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v.toLocaleString()}</text>`;
+  years.forEach((yr,i)=>{const x0=L+g*i+(g-bw*ser.length)/2;
+    ser.forEach((se,k)=>{const v=se.v[i],x=x0+bw*k;s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${B-y(v)}" fill="${se.c}" stroke="#55615f" stroke-width=".8"/>`});
+    ser.forEach((se,k)=>{const v=se.v[i];s+=`<text x="${x0+bw*k+bw/2}" y="${y(v)-4}" text-anchor="middle" style="font-size:${fs}px">${v.toLocaleString()}</text>`});
+    s+=`<text x="${L+g*i+g/2}" y="${B+18}" text-anchor="middle">${yr}</text>`});
+  return s+`<text x="4" y="12">${opt.unit||''}</text></svg><div class="legend">${ser.map(se=>`<span><i style="background:${se.c}"></i>${se.n}</span>`).join('')}</div>`;
+}
+function dualChart(years,bar,line,opt={}){
+  const W=620,H=300,L=44,R=40,T=26,B=250,ph=B-T,g=(W-L-R)/years.length,bw=g*.62,yb=v=>B-v*ph/bar.max,yl=v=>B-v*ph/line.max,k=bar.max/bar.step,fx=(v,d)=>d?v.toFixed(d):v.toLocaleString();
+  let s=`<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.name||''}">`;
+  for(let i=0;i<=k;i++){const y=B-ph*i/k;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fx(bar.step*i,bar.td)}</text><text x="${W-R+6}" y="${y+4}">${fx(line.max/k*i,line.td)}</text>`}
+  years.forEach((yr,i)=>{const c=L+g*i+g/2,v=bar.v[i];s+=`<rect x="${c-bw/2}" y="${yb(v)}" width="${bw}" height="${B-yb(v)}" fill="#cfdc9f" stroke="#55615f" stroke-width=".8"/><text x="${c}" y="${B-8}" text-anchor="middle" style="fill:#1b2424">${fx(v,bar.d)}</text>`;
+    yr.split('|').forEach((t,j)=>s+=`<text x="${c}" y="${B+17+14*j}" text-anchor="middle">${t}</text>`)});
+  s+=`<polyline fill="none" stroke="#5f7d2a" stroke-width="2" points="${line.v.map((v,i)=>`${L+g*i+g/2},${yl(v)}`).join(' ')}"/>`;
+  line.v.forEach((v,i)=>s+=`<circle cx="${L+g*i+g/2}" cy="${yl(v)}" r="3.5" fill="#5f7d2a"/><text x="${L+g*i+g/2}" y="${yl(v)-9}" text-anchor="middle">${fx(v,line.d)}</text>`);
+  return s+`<text x="4" y="12">(${bar.u})</text><text x="${W-4}" y="12" text-anchor="end">(${line.u})</text></svg><div class="legend"><span><i style="background:#cfdc9f"></i>${bar.n}</span><span><i style="background:#5f7d2a;border-radius:50%"></i>${line.n}</span></div>`;
+}
+const tbl=(head,rows)=>`<div class="scroll"><table class="dt"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+const row=a=>`<tr><th>${a[0]}</th>${a.slice(1).map(v=>`<td>${v}</td>`).join('')}</tr>`;
+const hd=a=>`<tr>${a.map(v=>`<th>${v}</th>`).join('')}</tr>`;
+const cap=t=>`<p class="cap">〈${t}〉</p>`, unit=t=>`<p class="unit">(단위 : ${t})</p>`;
+
+const G={
+ sym:{dir:'[13~15] 기호를 다음과 같이 가정하여 주어진 식의 값을 구하시오.',box:'A ◇ B = A − B<br>A ● B = A × B'},
+ lib:{dir:'[31~32] 다음은 20X1년 ○○도서관의 연령대별 이용자 수를 나타낸 자료이다. 이어지는 질문에 답하시오.',box:cap('연령대별 도서관 이용자 수')+groupChart(['10대','20대','30대','40대','50대','60대','70대 이상'],[{n:'남성',c:'#e6efc9',v:[16,24,19,14,12,10,8]},{n:'여성',c:'#6f8a2c',v:[18,27,19,21,17,13,5]}],30,10,{unit:'(백 명)',name:'연령대별 남녀 이용자 수 막대그래프'})},
+ shop:{dir:'[37~38] 다음은 카페 지점별 매출액의 연령별·성별 비율이다. 이어지는 질문에 답하시오.',box:unit('%, 만 원')+tbl(`<tr><th colspan="2">구분</th>${['A','B','C','D'].map(v=>`<th>${v} 지점</th>`).join('')}</tr>`,
+  [['청소년','남자',14.6,11.8,20.2,9.4],['청소년','여자',18.3,16.4,15.7,12.5],['청년','남자',21.7,23.5,18.9,26.8],['청년','여자',24.9,26.1,22.4,32.0],['중장년','남자','(　　)',12.0,8.6,7.1],['중장년','여자',11.2,10.2,14.2,12.2]].map((a,i)=>`<tr>${i%2?'':`<th rowspan="2">${a[0]}</th>`}<th>${a[1]}</th>${a.slice(2).map(v=>`<td>${typeof v==='number'?v.toFixed(1):v}</td>`).join('')}</tr>`).join('')+`<tr><th colspan="2">합계</th>${'<td>100.0</td>'.repeat(4)}</tr><tr><th colspan="2">총매출액</th><td>3,850</td><td>2,640</td><td>3,120</td><td>1,980</td></tr>`)},
+ sale:{dir:'[39~40] 다음은 ○○기업의 온라인과 오프라인 매출에 관한 자료이다. 이어지는 질문에 답하시오.',box:cap('연도별 온라인·오프라인 매출')+groupChart([1,2,3,4,5].map(i=>`20X${i}년`),[{n:'온라인 매출',c:'#cfdc9f',v:[1250,2180,3040,4120,5260]},{n:'오프라인 매출',c:'#6f8a2c',v:[1190,2060,2480,3150,3340]}],6000,1000,{unit:'(억 원)',name:'온라인·오프라인 매출 막대그래프'})}
+};
+const D1='[01~10] 다음 식의 값을 구하시오.',D2='[11~12] 다음 A와 B의 대소를 비교하시오.',AB=['A > B','A < B','A = B','알 수 없음'];
+const Q=[
+ {t:'계산',d:D1,b:`${f(5,6)} + ${f(3,4)} ÷ ${f(9,16)} = (　)`,c:[f(5,3),f(11,6),f(13,6),f(5,2)],a:3,e:`나눗셈 먼저: ${f(3,4)} × ${f(16,9)} = ${f(4,3)}<br>${f(5,6)} + ${f(8,6)} = <mark>${f(13,6)}</mark>`},
+ {t:'계산',d:D1,b:'47 + 684 ÷ 18 − 36 = (　)',c:['49','51','53','55'],a:1,e:'684÷18 = 38 → 47 + 38 − 36 = <mark>49</mark>'},
+ {t:'계산',d:D1,b:'24.37 + 136.58 + 9.46 = (　)',c:['160.41','169.41','170.31','170.41'],a:4,e:'24.37 + 136.58 = 160.95 → 160.95 + 9.46 = <mark>170.41</mark><br>★ 소수점 위치를 맞춰 세로셈'},
+ {t:'계산',d:D1,b:`5${r(3)} + 2${r(6)} × 3${r(2)} = (　)`,c:[`12${r(3)}`,`17${r(3)}`,`17${r(6)}`,`22${r(3)}`],a:2,e:`곱셈 먼저: 2${r(6)} × 3${r(2)} = 6${r(12)} = 6 × 2${r(3)} = 12${r(3)}<br>5${r(3)} + 12${r(3)} = <mark>17${r(3)}</mark>`},
+ {t:'계산',d:D1,b:`(${f(5,6)} − ${f(3,8)}) × ${f(6,11)} = (　)`,c:[f(1,4),f(1,3),f(5,11),f(11,24)],a:1,e:`통분(분모 24): ${f(20,24)} − ${f(9,24)} = ${f(11,24)}<br>${f(11,24)} × ${f(6,11)} = ${f(6,24)} = <mark>${f(1,4)}</mark>`},
+ {t:'계산',d:D1,b:'0.009 ÷ 0.0006 = (　)',c:['0.15','1.5','15','150'],a:3,e:'양쪽에 10,000을 곱하면 90 ÷ 6 = <mark>15</mark><br>★ 소수 나눗셈은 똑같이 곱해 자연수로 바꾸기'},
+ {t:'계산',d:D1,b:'−24 ÷ 6 − (−4)<sup>2</sup> = (　)',c:['−20','−12','12','20'],a:1,e:'−24÷6 = −4, (−4)² = 16<br>−4 − 16 = <mark>−20</mark>'},
+ {t:'계산',d:D1,b:`(${f(2,3,1)}) − (${f(1,6,1)}) − ${f(3,4)} = (　)`,c:[f(19,12,1),f(5,4,1),f(5,4),f(19,12)],a:2,e:`통분(분모 12): ${f(8,12,1)} + ${f(2,12)} − ${f(9,12)} = ${f(15,12,1)} = <mark>${f(5,4,1)}</mark><br>★ 음수를 빼면 더하기`},
+ {t:'계산',d:D1,b:'85 − 67 + 26 × 37 − 58 = (　)',c:['822','912','922','932'],a:3,e:'26×37 = 962 → 85 − 67 + 962 − 58 = 18 + 904 = <mark>922</mark>'},
+ {t:'계산',d:D1,b:`5${r(4)} × ${r(7)} = (　)`,c:[`5${r(11)}`,`10${r(11)}`,`9${r(7)}`,`10${r(7)}`],a:4,e:`${r(4)} = 2 → 5 × 2 × ${r(7)} = <mark>10${r(7)}</mark>`},
+ {t:'대소비교',d:D2,b:`A : ${f(31,18)}<br><br>B : ${f(43,26)}`,c:AB,a:1,cols:2,e:'대각선으로 곱해 비교: A쪽 31×26 = 806, B쪽 43×18 = 774<br>806 > 774 → <mark>A > B</mark>'},
+ {t:'대소비교',d:D2,b:'A : 412 × 97<br>B : 40,000',c:AB,a:2,cols:2,e:'412 × 97 = 41,200 − 1,236 = 39,964 → <mark>A < B</mark><br>★ ×97은 ×100 − ×3으로 계산'},
+ {t:'기호연산',g:'sym',b:'52 ◇ 17',c:['25','35','45','69'],a:2,e:'52 − 17 = <mark>35</mark>'},
+ {t:'기호연산',g:'sym',b:'80 ◇ (13 ● 4)',c:['18','24','28','32'],a:3,e:'괄호 먼저: 13 × 4 = 52 → 80 − 52 = <mark>28</mark>'},
+ {t:'기호연산',g:'sym',b:'(15 ◇ 6) ● (20 ◇ 8)',c:['98','102','106','108'],a:4,e:'15 − 6 = 9, 20 − 8 = 12 → 9 × 12 = <mark>108</mark>'},
+ {t:'할푼리',s:'3,250의 4푼 6리는?',c:['14.95','149.5','1,495','14,950'],a:2,e:'4푼 6리 = 0.046 → 3,250 × 0.046 = <mark>149.5</mark><br>★ 할 = 0.1, 푼 = 0.01, 리 = 0.001'},
+ {t:'할푼리',s:'235의 24%는?',c:['54.6','56.4','58.4','564'],a:2,e:'235 × 0.24 = <mark>56.4</mark>'},
+ {t:'할푼리',s:'8km의 6할은?',c:['4.8m','48m','480m','4,800m'],a:4,e:'8km = 8,000m → 8,000 × 0.6 = <mark>4,800m</mark><br>★ 선택지 단위(m)로 먼저 환산'},
+ {t:'할푼리',s:'65의 3할 2푼 4리는?',c:['0.2106','2.106','21.06','210.6'],a:3,e:'65 × 0.324 = <mark>21.06</mark><br>★ 65의 약 3분의 1 → 20 근처'},
+ {t:'할푼리',s:'양궁선수 B는 화살 40발을 쏘아 26발을 10점 과녁에 맞혔다. B의 10점 성공률은?',c:['6할 5푼','6푼 5리','6할 5리','6할 6푼'],a:1,e:`${f(26,40)} = ${f(65,100)} = 0.65 → <mark>6할 5푼</mark>`},
+ {t:'응용수리(농도)',s:'물 340g에 소금 60g을 넣어 완전히 녹였을 때, 이 소금물의 농도는 몇 %인가?',c:['12%','15%','17.6%','18%'],a:2,e:`소금물 = 340 + 60 = 400g<br>${f(60,400)} × 100 = <mark>15%</mark><br>★ 분모는 물이 아니라 소금물(물 + 소금)`},
+ {t:'응용수리(확률)',s:'동전 4개를 동시에 던졌을 때 적어도 한 개가 뒷면이 나올 확률은?',c:[f(1,16),f(3,4),f(7,8),f(15,16)],a:4,e:`모두 앞면일 확률: ${f(1,2)} × ${f(1,2)} × ${f(1,2)} × ${f(1,2)} = ${f(1,16)}<br>1 − ${f(1,16)} = <mark>${f(15,16)}</mark><br>★ ‘적어도 하나’ = 1 − (하나도 없을 확률)`},
+ {t:'응용수리(거리·속력)',s:'승우와 시속 5km로 걷는 다은이가 같은 곳에서 동시에 출발하여 서로 반대 방향으로 걸었다. 2시간 30분 후 두 사람 사이의 거리가 26.25km일 때, 승우의 속력은? (단, 두 사람은 각각 일정한 속력으로 걷는다)',c:['4.5km/h','5km/h','5.5km/h','6km/h'],a:3,e:'반대 방향이면 속력을 더함: (x + 5) × 2.5 = 26.25<br>x + 5 = 10.5 → x = <mark>5.5km/h</mark>'},
+ {t:'응용수리(나이)',s:'2025년에 삼촌은 30세, 조카는 9세이다. 삼촌의 나이가 조카 나이의 2배가 되는 해는 언제인가?',c:['2037년','2038년','2039년','2040년'],a:1,e:'x년 후: 30 + x = 2(9 + x) → x = 12<br>2025 + 12 = <mark>2037년</mark><br>★ 나이 차 21세는 그대로 → 조카가 21세가 되는 해'},
+ {t:'응용수리(방정식)',s:'하은이는 사탕 18개를 가지고 있고, 내일부터 매일 사탕을 2개씩 받는다. 하은이가 내일부터 매일 사탕을 5개씩 먹는다면, 사탕을 모두 먹는 날은 오늘부터 며칠 뒤인가?',c:['4일','5일','6일','9일'],a:3,e:'x일 동안: 18 + 2x − 5x = 0 → 3x = 18 → x = <mark>6일</mark><br>★ 하루에 실제로 줄어드는 양 = 5 − 2 = 3개'},
+ {t:'응용수리(일률)',s:'벽화를 완성하는 데 A가 혼자 그리면 6시간, B가 혼자 그리면 9시간이 걸린다. 두 사람이 함께 그리면 걸리는 시간은?',c:['3시간','3시간 36분','4시간','7시간 30분'],a:2,cols:2,e:`1시간에 하는 일: ${f(1,6)} + ${f(1,9)} = ${f(5,18)}<br>걸리는 시간 = ${f(18,5)} = 3.6시간 = <mark>3시간 36분</mark>`},
+ {t:'응용수리(원가·정가)',s:'원가가 5,000원인 상품에 40%의 이익을 붙여 정가를 정했다가, 정가에서 할인하여 팔았더니 원가의 15%만큼 이익이 남았다. 할인한 금액은?',c:['750원','1,000원','1,150원','1,250원'],a:4,e:'정가 = 5,000 × 1.4 = 7,000원<br>판매가 = 5,000 × 1.15 = 5,750원<br>7,000 − 5,750 = <mark>1,250원</mark><br>★ 원가의 (40 − 15)% = 25%로 바로 계산 가능'},
+ {t:'응용수리(경우의 수)',s:'서로 다른 두 개의 주사위를 동시에 던질 때, 나온 눈의 합이 4 또는 9가 되는 경우의 수는?',c:['5가지','6가지','7가지','12가지'],a:3,e:'합이 4: (1,3), (2,2), (3,1) → 3가지<br>합이 9: (3,6), (4,5), (5,4), (6,3) → 4가지<br>3 + 4 = <mark>7가지</mark><br>★ ‘또는’이면 더하기'},
+ {t:'응용수리(방정식)',s:'한 자루에 800원인 볼펜과 한 자루에 1,200원인 형광펜을 합하여 12자루를 사고 11,600원을 냈다. 볼펜은 몇 자루 샀는가?',c:['7자루','8자루','9자루','10자루'],a:1,e:'볼펜 x자루: 800x + 1,200(12 − x) = 11,600<br>14,400 − 400x = 11,600 → x = <mark>7자루</mark>'},
+ {t:'응용수리(방정식)',s:'한 개에 200원인 사탕과 한 개에 350원인 초콜릿을 합하여 5,750원어치 샀다. 사탕의 개수가 초콜릿 개수의 4배일 때, 사탕은 몇 개 샀는가?',c:['5개','10개','15개','20개'],a:4,e:'초콜릿 x개, 사탕 4x개: 200 × 4x + 350x = 1,150x = 5,750 → x = 5<br>사탕 = 4 × 5 = <mark>20개</mark><br>★ 5개는 초콜릿의 개수'},
+ {t:'자료해석',g:'lib',s:'전체 여성 이용자 중 50대가 차지하는 비율은? (단, 소수점 아래 둘째 자리에서 반올림한다)',c:['10.8%','14.2%','15.8%','17.5%'],a:2,e:`여성 합계 = 18 + 27 + 19 + 21 + 17 + 13 + 5 = 120(백 명)<br>${f(17,120)} × 100 ≈ 14.16… → <mark>14.2%</mark>`},
+ {t:'자료해석',g:'lib',s:'위 자료에 대한 설명으로 옳은 것은?',c:['모든 연령대에서 여성 이용자 수가 남성 이용자 수보다 많다.','20대 이후로는 연령대가 높아질수록 남성과 여성 이용자 수가 모두 줄어든다.','20대 남성 이용자 수는 70대 이상 남성 이용자 수의 4배 이상이다.','남성과 여성 이용자 수의 차이가 가장 큰 연령대는 40대이다.'],a:4,cols:1,e:'④ 40대 차이 21 − 14 = 7(백 명)로 최대 → <mark>정답</mark><br>① 30대는 같고, 70대 이상은 남성이 더 많음<br>② 여성은 30대 19 → 40대 21로 증가<br>③ 24 ÷ 8 = 3배'},
+ {t:'자료해석',s:'다음 자료에 대한 설명으로 옳지 않은 것은?',box:cap('전년 대비 농축산물 가격 증감률')+unit('%')+tbl(hd(['구분','20X1년','20X2년','20X3년','20X4년','20X5년','20X6년','20X7년']),[['전체 평균','8.4','3.1','4.2','2.9','5.0','1.6','0.8'],['곡물','6.2','2.0','3.5','3.4','4.1','1.2','0.5'],['채소','9.5','2.6','6.1','5.2','7.4','2.3','1.9'],['과일','10.1','4.0','5.3','4.8','6.6','2.1','1.7'],['축산물','7.3','3.6','3.0','1.5','3.9','1.1','0.4']].map(row).join('')),
+  c:['채소 가격 상승률은 매년 전체 평균보다 높다.','농축산물 전체의 평균 가격은 매년 전년 대비 상승하고 있다.','20X3년 이후 과일 가격 상승률은 매년 전체 평균보다 높다.','조사 기간 중 전체 평균 가격의 상승률이 가장 큰 해는 20X1년이다.'],a:1,cols:1,e:'① 20X2년 채소 2.6% < 전체 평균 3.1% → <mark>옳지 않음</mark><br>② 증감률이 매년 0보다 크므로 계속 상승<br>★ 증감률이 줄어도 양수이면 가격은 오르는 중'},
+ {t:'자료해석',s:'다음 자료에 대한 설명으로 옳지 않은 것은?',box:cap('연도별 교통수단 이용자 수')+unit('천 명')+tbl(hd(['구분','20X1년','20X2년','20X3년','20X4년']),[['버스','2,845','3,012','3,268','3,541'],['지하철','1,926','2,087','2,195','2,384'],['택시','512','548','573','617'],['공유 자전거','186','214','241','279']].map(row).join('')),
+  c:['4개 교통수단의 이용자 수는 모두 매년 늘어나고 있다.','지하철 이용자 수가 전년 대비 가장 많이 증가한 해는 20X4년이다.','제시된 4년 동안의 택시 이용자 수는 총 2,250,000명이다.','20X2년 4개 교통수단 이용자 중 버스 이용자가 차지하는 비율은 약 54.2%이다.'],a:4,cols:1,e:`④ 20X2년 합계 = 3,012 + 2,087 + 548 + 214 = 5,861<br>${f('3,012','5,861')} × 100 ≈ <mark>51.4%</mark> → 옳지 않음<br>② +161, +108, +189<br>③ 512 + 548 + 573 + 617 = 2,250천 명`},
+ {t:'자료해석',s:'다음 청소년 과학캠프 참가 현황에 대한 그래프를 올바르게 해석한 내용을 〈보기〉에서 모두 고른 것은?',box:dualChart([0,1,2,3,4,5,6,7,8,9].map(i=>`20X${i}년`),{n:'참가 인원(왼쪽 축)',u:'명',v:[1240,1385,1462,1318,1540,1476,1205,980,865,812],max:3000,step:500},{n:'참가 학교 수(오른쪽 축)',u:'개교',v:[62,68,71,66,75,72,60,51,44,41],max:90},{name:'과학캠프 참가 인원과 학교 수 그래프'})+`<p class="cap" style="margin-top:14px">〈보기〉</p><ul class="say"><li>(가) 과학캠프 참가 인원은 매년 꾸준히 증가하고 있다.</li><li>(나) 20X4년 이후 참가 인원과 참가 학교 수는 모두 매년 감소하고 있다.</li><li>(다) 조사 기간 중 참가 학교 수가 가장 많은 해는 20X4년이다.</li></ul>`,
+  c:['(가)','(다)','(가), (나)','(나), (다)'],a:4,cols:2,e:'(가) 20X3년과 20X5년 이후에 감소 → 틀림<br>(나) 인원 1,540→1,476→1,205→980→865→812, 학교 75→72→60→51→44→41 → 옳음<br>(다) 20X4년 75개교로 최대 → 옳음<br>정답 <mark>(나), (다)</mark>'},
+ {t:'자료해석',s:'○○고등학교에서 학과별로 실습 시설과 수업에 대한 만족도를 조사하여 다음과 같은 결과를 얻었다. 이를 이해한 내용으로 적절하지 않은 것은?',box:cap('학과별 실습 시설·수업 만족도')+unit('명, 점')+tbl(hd(['항목','학과','인원','평균 점수']),'<tr><th rowspan="3">시설 만족도</th><th>기계</th><td>100</td><td>3.80</td></tr><tr><th>전기</th><td>200</td><td>3.60</td></tr><tr><th>전자</th><td>100</td><td>3.70</td></tr><tr><th rowspan="3">수업 만족도</th><th>기계</th><td>100</td><td>4.10</td></tr><tr><th>전기</th><td>200</td><td>3.90</td></tr><tr><th>전자</th><td>100</td><td>3.95</td></tr>')+'<p class="unit" style="text-align:left">※ 점수가 높을수록 만족도가 높은 것으로 본다.</p>',
+  c:['시설 만족도는 기계과가 다른 두 학과보다 높은 편이다.','세 학과 모두 시설 만족도보다 수업 만족도가 높다.','세 학과 전체 학생의 시설 만족도 평균과 수업 만족도 평균의 차이는 0.3점 이상이다.','수업 만족도가 가장 높은 학과는 기계과이고, 그다음은 전자과, 전기과 순이다.'],a:3,cols:1,e:`③ 시설: ${f('380 + 720 + 370','400')} = 3.675<br>수업: ${f('410 + 780 + 395','400')} = 3.9625<br>차이 = <mark>0.2875점</mark> → 0.3점 미만이므로 적절하지 않음<br>★ 인원이 다르면 (점수 × 인원)의 합 ÷ 전체 인원`},
+ {t:'자료해석',g:'shop',s:'A 지점의 총매출액에서 중장년 남자가 차지하는 비율은?',c:['9.3%','9.5%','9.7%','9.9%'],a:1,e:'100 − (14.6 + 18.3 + 21.7 + 24.9 + 11.2) = 100 − 90.7 = <mark>9.3%</mark>'},
+ {t:'자료해석',g:'shop',s:'D 지점의 청년 여자 매출액 중 45%는 대학생의 매출액이었다. 이때 D 지점 총매출액에서 여자 대학생이 차지하는 비율은? (단, 대학생은 모두 청년에 포함된다)',c:['12.1%','13.6%','14.4%','17.6%'],a:3,e:'32.0% × 0.45 = <mark>14.4%</mark><br>★ 비율의 비율은 곱하기, 총매출액은 쓸 필요 없음'},
+ {t:'자료해석',g:'sale',s:'온라인과 오프라인 매출의 격차가 가장 큰 해의 오프라인 매출은 그해 전체 매출의 몇 %인가? (단, 소수점 아래 둘째 자리에서 반올림한다)',c:['약 38.8%','약 39.8%','약 43.3%','약 61.2%'],a:1,cols:2,e:`격차 최대 = 20X5년(5,260 − 3,340 = 1,920억 원)<br>${f('3,340','5,260 + 3,340')} = ${f('3,340','8,600')} ≈ <mark>38.8%</mark><br>★ 전체 매출 = 온라인 + 오프라인`},
+ {t:'자료해석',g:'sale',s:'20X3년 대비 20X5년의 온라인 매출과 오프라인 매출의 증가분은 각각 얼마인가?',c:['2,220억 원, 860억 원','2,220억 원, 960억 원','2,320억 원, 860억 원','2,320억 원, 960억 원'],a:1,cols:2,e:'온라인: 5,260 − 3,040 = 2,220<br>오프라인: 3,340 − 2,480 = 860<br>→ <mark>2,220억 원, 860억 원</mark>'}
+];
+Q.forEach((q,i)=>q.n=i+1);
+const LIMIT=15*60;
+
+let set=[],ans={},flag={},cur=0,t0=0,limit=LIMIT,tick=null,used=0;
+
+function qHTML(q,mode,mine){
+  const grp=q.g?G[q.g]:null, dir=grp?grp.dir:q.d;
+  const box=grp?`<div class="box left">${grp.box}</div>`:'';
+  const own=q.b?`<div class="box">${q.b}</div>`:q.box?`<div class="box left">${q.box}</div>`:'';
+  const cols=q.cols===1?'':q.cols===2?'c2':'c4';
+  const ch=q.c.map((c,k)=>{let cl='ch opt';const v=k+1;
+    if(mode==='exam'&&ans[q.n]===v)cl+=' on';
+    if(mode==='rev'){if(v===q.a)cl+=' right';else if(v===mine)cl+=' wrong'}
+    return `<button class="${cl}" data-v="${v}" ${mode==='rev'?'tabindex="-1"':''}><span class="n">${v}</span><span>${c}</span></button>`}).join('');
+  return `${dir?`<p class="dir">${dir}</p>`:''}${box}${q.s?`<p class="stem">${q.s}</p>`:''}${own}<div class="choices ${cols}">${ch}</div>`;
+}
+
+function render(){
+  const q=set[cur];
+  $('qcard').innerHTML=`<div class="qhead"><span class="qno">${String(q.n).padStart(2,'0')}</span><span class="tag">${q.t.replace(/\(.*\)/,'')}</span><button class="flag ${flag[q.n]?'on':''}" id="fl">☆ 검토</button></div>${qHTML(q,'exam')}<div class="nav"><button id="pv" ${cur===0?'disabled':''}>← 이전</button><button class="nx" id="nx">${cur===set.length-1?'제출하기':'다음 →'}</button></div>`;
+  $('cnt').textContent=`${cur+1} / ${set.length}`;
+  omr();
+}
+function omr(){
+  const done=set.filter(q=>ans[q.n]).length;
+  $('ost').textContent=`표기 ${done} · 미표기 ${set.length-done} · 검토 ${set.filter(q=>flag[q.n]).length}`;
+  $('og').innerHTML=set.map((q,i)=>`<div class="orow ${i===cur?'cur':''} ${flag[q.n]?'fl':''}"><button class="k" data-go="${i}">${String(q.n).padStart(2,'0')}</button>${[1,2,3,4].map(v=>`<button class="ob ${ans[q.n]===v?'on':''}" data-i="${i}" data-v="${v}" aria-label="${q.n}번 ${v}">${v}</button>`).join('')}</div>`).join('');
+}
+function pick(n,v){ans[n]=ans[n]===v?undefined:v;render()}
+function go(i){cur=Math.max(0,Math.min(set.length-1,i));render();$('qcard').scrollIntoView({block:'nearest'})}
+
+function start(list){
+  set=list;ans={};flag={};cur=0;limit=list.length===40?LIMIT:Math.max(60,Math.round(list.length*22.5));
+  t0=Date.now();
+  ['start','res'].forEach(id=>$(id).classList.add('hide'));
+  ['bar','exam'].forEach(id=>$(id).classList.remove('hide'));
+  render();clearInterval(tick);tick=setInterval(clock,250);clock();scrollTo(0,0);
+}
+function clock(){
+  const left=Math.max(0,limit-Math.floor((Date.now()-t0)/1000));
+  const el=$('timer');el.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
+  el.classList.toggle('warn',left<=60);
+  if(left===0)finish(true);
+}
+function ask(){
+  const un=set.filter(q=>!ans[q.n]).length,fl=set.filter(q=>flag[q.n]).length;
+  $('mt').textContent='답안을 제출할까요?';
+  $('mp').textContent=(un?`미표기 ${un}문항`:'모든 문항 표기 완료')+(fl?` · 검토 표시 ${fl}문항`:'')+'. 제출 후에는 수정할 수 없습니다.';
+  $('modal').classList.remove('hide');$('my').focus();
+}
+function finish(auto){
+  clearInterval(tick);$('modal').classList.add('hide');
+  used=Math.min(limit,Math.floor((Date.now()-t0)/1000));
+  ['bar','exam'].forEach(id=>$(id).classList.add('hide'));
+  result(auto);
+}
+
+let filt='all';
+function result(auto){
+  const ok=set.filter(q=>ans[q.n]===q.a).length,tot=set.length,pct=Math.round(ok/tot*100);
+  const types={};set.forEach(q=>{const k=q.t.replace(/\(.*\)/,'');(types[k]??={o:0,n:0}).n++;if(ans[q.n]===q.a)types[k].o++});
+  const un=set.filter(q=>!ans[q.n]).length;
+  $('res').innerHTML=`
+  ${auto?'<p style="margin:0 0 12px;color:var(--bad);font-weight:700">시간이 종료되어 자동 제출되었습니다.</p>':''}
+  <div class="score">
+    <div class="ring" style="background:conic-gradient(var(--sel) ${pct}%,var(--line) 0)"><div><span>정답 수</span><b>${ok}</b><span>/ ${tot}문항</span></div></div>
+    <div>
+      <div class="kv"><div>정답률<b>${pct}%</b></div><div>오답<b>${tot-ok-un}</b></div><div>미응답<b>${un}</b></div><div>소요시간<b>${Math.floor(used/60)}분 ${used%60}초</b></div></div>
+      <div class="types"><h3>유형별 정답률</h3>${Object.entries(types).map(([k,v])=>{const p=Math.round(v.o/v.n*100);return `<div class="trow ${p<60?'weak':''}"><span>${k}</span><span class="tbar"><i style="width:${p}%"></i></span><span class="p">${v.o}/${v.n}</span></div>`}).join('')}</div>
+    </div>
+  </div>
+  <div id="saveBox"></div>
+  <div class="acts"><button class="pri" id="again">처음부터 다시 풀기</button><a href="real.html" style="display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:inherit">실전연습 목록</a>${tot-ok?`<button id="wrong">틀린 문제만 다시 풀기 (${tot-ok}문항)</button>`:''}</div>
+  <h2 style="margin:0 0 10px;font-size:22px">문항별 채점 · 해설</h2>
+  <div class="filt">${[['all','전체'],['x','오답'],['n','미응답'],['o','정답']].map(([k,l])=>`<button data-f="${k}" class="${filt===k?'on':''}">${l}</button>`).join('')}</div>
+  <div id="list"></div>`;
+  $('res').classList.remove('hide');scrollTo(0,0);list();
+  if(typeof mountSave==='function')mountSave($('saveBox'),{test:tot===40?'실전연습(3)':'실전연습(3) 오답 다시',total:tot,solved:tot-un,correct:ok,sec:used});
+}
+function list(){
+  const rows=set.filter(q=>{const m=ans[q.n],st=!m?'n':m===q.a?'o':'x';return filt==='all'||filt===st});
+  $('list').innerHTML=rows.length?rows.map(q=>{const m=ans[q.n],st=!m?'n':m===q.a?'o':'x';
+    return `<details class="item"><summary><span class="mk ${st}">${st==='o'?'O':st==='x'?'X':'–'}</span><span class="inum">${String(q.n).padStart(2,'0')}</span><span class="ityp">${q.t}</span><span class="ians">내 답 ${m?N[m-1]:'없음'} · 정답 ${N[q.a-1]}</span></summary><div class="ibody">${qHTML(q,'rev',m)}<div class="exp"><b class="h">해설 · 정답 ${N[q.a-1]}</b>${q.e}</div></div></details>`}).join(''):'<p style="color:var(--mute)">해당하는 문항이 없습니다.</p>';
+}
+
+$('go').onclick=()=>start(Q.slice());
+$('sub').onclick=ask;
+$('mn').onclick=()=>$('modal').classList.add('hide');
+$('my').onclick=()=>finish(false);
+$('qcard').addEventListener('click',e=>{
+  const c=e.target.closest('.ch');if(c){pick(set[cur].n,+c.dataset.v);return}
+  if(e.target.closest('#fl')){const n=set[cur].n;flag[n]=!flag[n];render();return}
+  if(e.target.closest('#pv'))go(cur-1);
+  if(e.target.closest('#nx')){cur===set.length-1?ask():go(cur+1)}
+});
+$('og').addEventListener('click',e=>{
+  const b=e.target.closest('.ob');if(b){cur=+b.dataset.i;pick(set[cur].n,+b.dataset.v);return}
+  const k=e.target.closest('[data-go]');if(k)go(+k.dataset.go);
+});
+$('res').addEventListener('click',e=>{
+  if(e.target.closest('#again'))start(Q.slice());
+  if(e.target.closest('#wrong')){const w=set.filter(q=>ans[q.n]!==q.a);start(w)}
+  const fb=e.target.closest('[data-f]');if(fb){filt=fb.dataset.f;document.querySelectorAll('.filt button').forEach(b=>b.classList.toggle('on',b===fb));list()}
+});
+document.addEventListener('keydown',e=>{
+  if($('exam').classList.contains('hide')||!$('modal').classList.contains('hide'))return;
+  if(/^[1-4]$/.test(e.key))pick(set[cur].n,+e.key);
+  else if(e.key==='ArrowRight')go(cur+1);
+  else if(e.key==='ArrowLeft')go(cur-1);
+});
+}
+</script>
+</body>
+</html>
