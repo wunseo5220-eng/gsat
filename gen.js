@@ -424,8 +424,10 @@ const GEN = (() => {
   const ALL = { calc, cmp, sym, hal, salt, price, ratio, speed, work, lcm: lcmG, case: cas, avg, eq, data };
   return {
     has: id => !!ALL[id],
-    make(id, n = 5) { const fs = ALL[id]; const res = []; let guard = 0;
-      while (res.length < n && guard++ < 200) { const g = fs[(res.length + Math.floor(Math.random() * fs.length)) % fs.length]; try { const p = g(); if (p && p.ch.length === 4 && p.ans >= 0 && new Set(p.ch).size === 4) res.push({ ...p, type: id }); } catch (e) { } }
+    make(id, n = 5) { // 한 묶음 안에서 문제 모양이 겹치지 않게 돌려 가며 뽑는다
+      const fs = ALL[id].filter(Boolean); let order = []; const res = []; let guard = 0;
+      while (res.length < n && guard++ < 300) { if (!order.length) order = shuffle(fs.slice());
+        const g = order.shift(); try { const p = g(); if (p && p.ch.length === 4 && p.ans >= 0 && new Set(p.ch).size === 4 && !res.some(r => r.q === p.q)) res.push({ ...p, type: id }); } catch (e) { } }
       return res; },
     _all: ALL,
   };
