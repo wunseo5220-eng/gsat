@@ -26,7 +26,7 @@
 </main>
 <script src="common.js?v=4"></script>
 <script src="data.js?v=2"></script>
-<script src="gen.js?v=2"></script>
+<script src="gen.js?v=3"></script>
 <script>
 mountHeader("practice.html","유형별 연습","계산 · 응용수리 · 자료해석");
 let [cur,mode]=(location.hash||"#calc").slice(1).split("-");if(!TYPES.find(t=>t.id===cur))cur="calc";if(mode!=="r"||!GEN.has(cur))mode="b";
