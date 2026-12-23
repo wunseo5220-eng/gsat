@@ -12,13 +12,16 @@ async function loadScores(){
   const r = await fetch(RECORD_URL+"?t="+Date.now());
   const j = await r.json();
   if(!j.ok) throw new Error(j.error||"load");
-  return j.rows;
+  return j.rows.map(r=>({...r,cls:fixCls(r.cls)}));
 }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // 사이트에 보이는 이름은 가운데 글자를 가림 (시트의 mask_와 같은 규칙)
 const maskName = n => {const c=Array.from(String(n));return c.length<=1?n:c.length===2?c[0]+"*":c[0]+"*".repeat(c.length-2)+c[c.length-1]};
-const CLASSES = ["1반","2반","3반"];
-const memo = { get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const CLASSES = ["A반","B반","C반"];
+// 예전 이름(1·2·3반)으로 저장된 기록은 A·B·C반으로 바꿔 보여 줌
+const OLD_CLS = {"1반":"A반","2반":"B반","3반":"C반"};
+const fixCls = c => OLD_CLS[c] || c;
+const memo = { get(k){try{const v=localStorage.getItem(k)||"";return k==="gsat-cls"?fixCls(v):v}catch(e){return ""}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
 
 // 결과 화면에 붙이는 '내 점수 기록하기' 상자 (모든 페이지 공용)
 // rec = {test, total, solved, correct, sec}

@@ -75,7 +75,7 @@ select.sel{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px;borde
   </div>
 </main>
 <script src="common.js?v=4"></script>
-<script src="record-api.js?v=5"></script>
+<script src="record-api.js?v=6"></script>
 <script>
 mountHeader("record.html","우리 반 기록","날마다 오르는 점수 보기");
 const $=id=>document.getElementById(id);
@@ -97,7 +97,7 @@ function line(labels,series,yMax,yStep,unit){
 }
 
 let ALL=[],TEST="",CLS="전체";
-const CCOL={"1반":"#ff8a3d","2반":"#3a9bd6","3반":"#2fa866"};
+const CCOL={"A반":"#ff8a3d","B반":"#3a9bd6","C반":"#2fa866"};
 const order=t=>t==="워밍업"?0:t.startsWith("모의고사")?1:t.startsWith("실전연습")?2:3;
 async function init(){
   if(!recordReady()){$("off").classList.remove("hide");return}
