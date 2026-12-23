@@ -10,7 +10,7 @@
 </head>
 <body>
 <main class="wrap">
-  <h2 id="ttl">⏱️ 수리 모의고사 (40문항)</h2>
+  <h2 id="ttl">⏱️ 풀 회차를 고르세요</h2>
 
   <div id="setup" class="card accent">
     <div class="set" id="sets"></div>
@@ -65,7 +65,6 @@ const qs=()=>MOCKS[cur].qs;
 const SRC={"고시넷형":"2025 고시넷","백발백중형":"해커스 GSAT 5급(백발백중 적중문제)","해커스형":"해커스 GSAT 5급","시대에듀형":"시대에듀(SD에듀) GSAT 5급"};
 const secsOf=()=>MOCKS[cur].secs||SECS;
 function drawSets(){document.getElementById("sets").innerHTML=MOCKS.map((m,i)=>`<button class="btn ${i===cur?"":"sub"}" onclick="cur=${i};drawSets()">${m.name.replace("모의고사 ","")} · ${m.src}</button>`).join("");
-  document.getElementById("ttl").textContent=`⏱️ 수리 ${MOCKS[cur].name} (40문항)`;
   document.getElementById("srcNote").innerHTML=`${SRC[MOCKS[cur].src]} 수험서의 모의고사 구성을 참고했습니다. <span style="color:var(--sub)">(삼성 공식 구성 아님)</span>`;
   document.getElementById("secTags").innerHTML=secsOf().map(s=>`<span class="tag c">${s[0]}~${s[1]} ${s[2]}</span>`).join("")}
 drawSets();
@@ -84,6 +83,7 @@ function qCard(p,i,mode){
   return s+"</div>";
 }
 function start(){
+  document.getElementById("ttl").textContent=`⏱️ 수리 ${MOCKS[cur].name} 풀이 중 (40문항)`;
   total=+document.getElementById("min").value*60;end=Date.now()+total*1000;
   picks=Array(qs().length).fill(null);
   document.getElementById("setup").classList.add("hide");
