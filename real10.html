@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실전연습(10) · G토피아</title>
+<meta name="claude:search" content="온라인 GSAT 형식을 본뜬 수리능력 40문항 모의 응시 웹앱. 제한시간 타이머, 한 문항씩 보는 문제 화면, 옆의 OMR식 답안 표기란으로 풀고 제출하면 자동 채점과 유형별 정답률, 문항별 해설을 보여준다. 시대에듀 최종모의고사 4회의 구성을 따라 새로 만든 변형 문제로 구성된 CBT 연습 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 CBT 시험 화면, 사무적인 문구
+   IDEA: 컴퓨터 시험 응시 화면 + 옆에 놓인 OMR 답안지
+   PICTURE: 문제 카드 자체가 화면의 중심, OMR 격자가 오른쪽
+   COLOUR/TYPE: 흰 바탕, 청록 헤더 #0f5e63, 형광 노랑 강조 #ffe45c, 오답 빨강 / Noto Sans KR
+   LAYOUT: 상단 고정 바, 문제(좌) + 답안표기란(우), 600px 이하 세로 배치 */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f1,#121717);--card:light-dark(#fff,#1b2222);--ink:light-dark(#1b2424,#e6eeec);--mute:light-dark(#5e6e6c,#9aaba8);--line:light-dark(#d5dedc,#2e3a3a);--main:#0f5e63;--main2:light-dark(#e2f0ee,#16393a);--hl:light-dark(#ffe45c,#7a6a10);--ok:light-dark(#127a4a,#4cd18e);--bad:light-dark(#d1342b,#ff6b60);--sel:light-dark(#0f5e63,#2fa3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.hide{display:none!important}
+mark{background:linear-gradient(transparent 45%,var(--hl) 45%);color:inherit;padding:0 2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.start{max-width:720px;margin:0 auto;padding:clamp(28px,6vw,72px) 18px}
+.start h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.start .sub{color:var(--mute);margin:0 0 26px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 24px -16px #0f5e6355}
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.spec div{background:var(--main2);border-radius:12px;padding:12px 14px}
+.spec b{display:block;font-size:26px;color:var(--sel);line-height:1.2}
+.spec span{font-size:13px;color:var(--mute)}
+.rules{margin:0 0 22px;padding-left:20px}.rules li{margin:4px 0}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+.big{display:block;width:100%;background:var(--main);color:#fff;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:700;min-height:52px}
+.big:hover{filter:brightness(1.1)}
+</style>
+<section id="start" class="start">
+  <a href="real.html" style="display:inline-block;margin-bottom:14px;color:var(--sel);font-weight:700;text-decoration:none">← G토피아 실전연습 목록</a>
+  <h1>실전연습(10) · 수리능력</h1>
+  <p class="sub">시대에듀 GSAT 5급 최종모의고사 4회의 구성을 따라 새로 만든 수리 변형 문제</p>
+  <div class="sheet">
+    <div class="spec">
+      <div><b>40</b><span>문항</span></div>
+      <div><b id="limitTxt">15분</b><span>제한시간</span></div>
+      <div><b>4지</b><span>선다형</span></div>
+    </div>
+    <ol class="rules">
+      <li>화면에는 <mark>한 번에 한 문항</mark>이 나옵니다. 오른쪽 답안 표기란에서 바로 마킹해도 됩니다.</li>
+      <li>키보드 <b>1~4</b>로 답 선택, <b>← →</b>로 이전·다음 문항 이동.</li>
+      <li>헷갈리는 문항은 <b>☆ 검토</b>로 표시해 두었다가 다시 볼 수 있습니다.</li>
+      <li>시간이 끝나면 <mark>자동으로 제출</mark>되고 채점 결과와 해설이 나옵니다.</li>
+    </ol>
+    <button class="big" id="go">응시 시작</button>
+    <p class="note">문항 수와 제한시간은 문제집 표기(40문항/15분)를 따른 것이며, 실제 시험 구성과 다를 수 있습니다. 자료해석의 통계는 연습용 가상 자료입니다.</p>
+  </div>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.top .ttl{font-weight:700;margin-right:auto;font-size:15px}
+.top .cnt{font-size:14px;opacity:.9}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px;background:#ffffff1f;border-radius:10px;padding:2px 12px;white-space:nowrap}
+.timer.warn{background:#d1342b;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.6}}
+.submit{background:var(--hl);color:#1b2424;border:0;border-radius:10px;padding:8px 16px;font-weight:700;min-height:44px}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;max-width:1240px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+@media(max-width:860px){.exam{grid-template-columns:minmax(0,1fr)}}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);min-height:460px;display:flex;flex-direction:column}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.qno{font-size:28px;font-weight:800;color:var(--sel)}
+.tag{font-size:12px;background:var(--main2);color:var(--sel);border-radius:99px;padding:3px 10px;font-weight:700}
+.flag{margin-left:auto;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px}
+.flag.on{background:var(--hl);border-color:transparent;color:#1b2424;font-weight:700}
+.dir{font-weight:700;margin:0 0 10px}
+.box{border:1px solid var(--line);border-left:5px solid var(--sel);border-radius:10px;padding:16px;margin:0 0 16px;text-align:center;font-size:19px;overflow-x:auto}
+.box.left{text-align:left;font-size:16px}
+.stem{font-weight:700;font-size:17px;margin:0 0 16px}
+.choices{display:grid;gap:10px;margin-top:auto;padding-top:6px}
+.choices.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.choices.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.choices.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.c2{grid-template-columns:minmax(0,1fr)}}
+.ch{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;font-size:16px}
+.ch:hover{border-color:var(--sel)}
+.ch .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-size:14px;font-weight:700}
+.ch.on{border-color:var(--sel);background:var(--main2)}
+.ch.on .n{background:var(--sel);border-color:var(--sel);color:#fff}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.nav .nx{background:var(--main);color:#fff;border:0}
+.nav button:disabled{opacity:.4;cursor:default}
+/* math */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.9em;line-height:1.15}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.rt{border-top:1.5px solid currentColor;padding:0 2px}
+/* data */
+.dt{border-collapse:collapse;margin:0 auto;font-size:14px;white-space:nowrap}
+.dt th,.dt td{border:1px solid var(--line);padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.dt th{background:var(--main2);text-align:center;font-weight:700}
+.dt td.l{text-align:center}
+.cap{font-weight:700;margin:0 0 6px;text-align:center}
+.unit{font-size:12px;color:var(--mute);text-align:right;margin:0 0 4px}
+.chart{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.chart text{fill:var(--ink);font-size:11px;font-family:inherit}
+.chart.wide{max-width:660px;min-width:500px}
+.note{font-size:14px;line-height:1.6;color:var(--mute);margin:6px 0 0;text-align:left}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--mute);margin-right:4px;vertical-align:-1px}
+.say{text-align:left;font-size:15px;margin:10px 0 0;padding:0;list-style:none}.say li{margin:4px 0}
+.opt{font-size:15px}
+</style>
+<header class="top hide" id="bar">
+  <span class="ttl">실전연습(10) · 수리능력</span>
+  <span class="cnt" id="cnt"></span>
+  <span class="timer" id="timer">15:00</span>
+  <button class="submit" id="sub">답안 제출</button>
+</header>
+
+<style>
+.omr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;align-self:start;position:sticky;top:76px}
+@media(max-width:860px){.omr{position:static}}
+.omr h3{margin:0 0 4px;font-size:15px}
+.omr .st{font-size:13px;color:var(--mute);margin:0 0 10px}
+.og{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 10px;max-height:62vh;overflow:auto}
+@media(max-width:860px){.og{max-height:none;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.orow{display:flex;align-items:center;gap:3px;padding:2px 3px;border-radius:6px}
+.orow.cur{background:var(--main2)}
+.orow .k{width:28px;font-size:12px;font-weight:700;text-align:left;background:none;border:0;padding:0;font-variant-numeric:tabular-nums}
+.orow.fl .k{color:#c08a00}
+.ob{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--mute);background:none;font-size:10px;padding:0;display:grid;place-items:center;color:var(--mute)}
+.ob.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+</style>
+<main class="exam hide" id="exam">
+  <section class="qcard" id="qcard"></section>
+  <aside class="omr">
+    <h3>답안 표기란</h3>
+    <p class="st" id="ost"></p>
+    <div class="og" id="og"></div>
+  </aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:20;padding:16px}
+.mbox{background:var(--card);border-radius:16px;padding:24px;max-width:400px;width:100%}
+.mbox h3{margin:0 0 8px}.mbox p{margin:0 0 18px;color:var(--mute)}
+.mbtn{display:flex;gap:10px}.mbtn button{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.mbtn .y{background:var(--main);color:#fff;border:0}
+</style>
+<div class="modal hide" id="modal"><div class="mbox"><h3 id="mt"></h3><p id="mp"></p><div class="mbtn"><button id="mn">계속 풀기</button><button class="y" id="my">제출하기</button></div></div></div>
+
+<style>
+.res{max-width:1000px;margin:0 auto;padding:clamp(24px,4vw,48px) max(3vw,14px) 60px}
+.score{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}}
+.ring{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+.ring div{width:132px;height:132px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:44px;color:var(--sel)}.ring span{font-size:13px;color:var(--mute)}
+.kv{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.kv div{background:var(--main2);border-radius:10px;padding:8px 14px;font-size:14px}.kv b{font-size:18px;margin-left:4px}
+.types h3{margin:0 0 8px;font-size:16px}
+.trow{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.tbar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--sel);border-radius:99px}
+.trow .p{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trow.weak .tbar i{background:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
+.acts button{min-height:46px;border-radius:12px;padding:0 18px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.acts .pri{background:var(--main);color:#fff;border:0}
+.filt{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.filt button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px}
+.filt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.item>summary{list-style:none;display:grid;grid-template-columns:52px 46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;cursor:pointer;min-height:52px}
+.item>summary::-webkit-details-marker{display:none}
+.mk{font-size:22px;font-weight:800;text-align:center}.mk.o{color:var(--ok)}.mk.x{color:var(--bad)}.mk.n{color:var(--mute)}
+.inum{font-weight:800}
+.ityp{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ians{font-size:14px;white-space:nowrap}
+.ibody{padding:4px 18px 18px;border-top:1px dashed var(--line)}
+.ibody .choices{margin-top:12px}
+.ch.right{border-color:var(--ok);background:light-dark(#e5f6ec,#143523)}
+.ch.right .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.wrong{border-color:var(--bad);background:light-dark(#fdeceb,#3a1a18)}
+.exp{margin-top:14px;background:var(--main2);border-radius:12px;padding:14px 16px;font-size:15px}
+.exp b.h{display:block;margin-bottom:4px}
+</style>
+<section class="res hide" id="res"></section>
+
+<script src="record-api.js?v=6"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const N='①②③④';
+const f=(a,b,neg)=>`${neg?'−':''}<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const r=x=>`√<span class="rt">${x}</span>`;
+
+function groupChart(years,ser,max,step,opt={}){
+  const W=620,H=296,L=48,T=26,B=256,ph=B-T,g=(W-L-8)/years.length,bw=Math.min(34,g*(ser.length>2?.95:.8)/ser.length),fs=ser.length>2?10:11,y=v=>B-v*ph/max;
+  let s=`<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.name||''}">`;
+  for(let v=0;v<=max;v+=step)s+=`<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v.toLocaleString()}</text>`;
+  years.forEach((yr,i)=>{const x0=L+g*i+(g-bw*ser.length)/2;
+    ser.forEach((se,k)=>{const v=se.v[i],x=x0+bw*k;s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${B-y(v)}" fill="${se.c}" stroke="#55615f" stroke-width=".8"/>`});
+    ser.forEach((se,k)=>{const v=se.v[i];s+=`<text x="${x0+bw*k+bw/2}" y="${y(v)-4}" text-anchor="middle" style="font-size:${fs}px">${v.toLocaleString()}</text>`});
+    s+=`<text x="${L+g*i+g/2}" y="${B+18}" text-anchor="middle">${yr}</text>`});
+  return s+`<text x="4" y="12">${opt.unit||''}</text></svg><div class="legend">${ser.map(se=>`<span><i style="background:${se.c}"></i>${se.n}</span>`).join('')}</div>`;
+}
+function dualChart(years,bar,line,opt={}){
+  const W=620,H=300,L=44,R=40,T=26,B=250,ph=B-T,g=(W-L-R)/years.length,bw=g*.62,yb=v=>B-v*ph/bar.max,yl=v=>B-v*ph/line.max,k=bar.max/bar.step,fx=(v,d)=>d?v.toFixed(d):v.toLocaleString();
+  let s=`<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.name||''}">`;
+  for(let i=0;i<=k;i++){const y=B-ph*i/k;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fx(bar.step*i,bar.td)}</text><text x="${W-R+6}" y="${y+4}">${fx(line.max/k*i,line.td)}</text>`}
+  years.forEach((yr,i)=>{const c=L+g*i+g/2,v=bar.v[i];s+=`<rect x="${c-bw/2}" y="${yb(v)}" width="${bw}" height="${B-yb(v)}" fill="#cfdc9f" stroke="#55615f" stroke-width=".8"/><text x="${c}" y="${B-8}" text-anchor="middle" style="fill:#1b2424">${fx(v,bar.d)}</text>`;
+    yr.split('|').forEach((t,j)=>s+=`<text x="${c}" y="${B+17+14*j}" text-anchor="middle">${t}</text>`)});
+  s+=`<polyline fill="none" stroke="#5f7d2a" stroke-width="2" points="${line.v.map((v,i)=>`${L+g*i+g/2},${yl(v)}`).join(' ')}"/>`;
+  line.v.forEach((v,i)=>s+=`<circle cx="${L+g*i+g/2}" cy="${yl(v)}" r="3.5" fill="#5f7d2a"/><text x="${L+g*i+g/2}" y="${yl(v)-9}" text-anchor="middle">${fx(v,line.d)}</text>`);
+  return s+`<text x="4" y="12">(${bar.u})</text><text x="${W-4}" y="12" text-anchor="end">(${line.u})</text></svg><div class="legend"><span><i style="background:#cfdc9f"></i>${bar.n}</span><span><i style="background:#5f7d2a;border-radius:50%"></i>${line.n}</span></div>`;
+}
+const tbl=(head,rows)=>`<div class="scroll"><table class="dt"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+const row=a=>`<tr><th>${a[0]}</th>${a.slice(1).map(v=>`<td>${v}</td>`).join('')}</tr>`;
+const hd=a=>`<tr>${a.map(v=>`<th>${v}</th>`).join('')}</tr>`;
+const cap=t=>`<p class="cap">〈${t}〉</p>`, unit=t=>`<p class="unit">(단위 : ${t})</p>`;
+
+function lineChart(xs,ser,min,max,step,opt={}){
+  const W=560,H=280,L=52,R=110,T=24,B=240,ph=B-T,g=(W-L-R)/xs.length,y=v=>B-(v-min)*ph/(max-min),x=i=>L+g*i+g/2;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.name||''}">`;
+  for(let v=min;v<=max;v+=step)s+=`<line x1="${L}" x2="${W-R+10}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v.toLocaleString()}</text>`;
+  xs.forEach((t,i)=>s+=`<text x="${x(i)}" y="${B+20}" text-anchor="middle">${t}</text>`);
+  ser.forEach((se,k)=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="2" points="${se.v.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}"/>`;
+    se.v.forEach((v,i)=>{s+=se.sq?`<rect x="${x(i)-4}" y="${y(v)-4}" width="8" height="8" fill="${se.c}"/>`:`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#fff" stroke="${se.c}" stroke-width="2"/>`;
+      s+=`<text x="${x(i)}" y="${y(v)+(se.below&&se.below[i]?20:-10)}" text-anchor="middle">${v.toLocaleString()}</text>`})});
+  ser.forEach((se,k)=>s+=`<line x1="${W-R+22}" x2="${W-R+44}" y1="${T+12+k*20}" y2="${T+12+k*20}" stroke="${se.c}" stroke-width="2"/><text x="${W-R+50}" y="${T+16+k*20}">${se.n}</text>`);
+  return s+`<text x="4" y="12">${opt.unit||''}</text></svg>`;
+}
+function hStack(labels,ser,opt={}){
+  const W=600,L=56,R=20,T=10,bh=30,gap=20,H=T+labels.length*(bh+gap)+30,pw=W-L-R,X=v=>L+v*pw/100;
+  let s=`<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.name||''}">`;
+  for(let v=0;v<=100;v+=20)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-28}" stroke="currentColor" opacity=".12"/><text x="${X(v)}" y="${H-10}" text-anchor="middle">${v}${v===100?' (%)':''}</text>`;
+  labels.forEach((lb,i)=>{const y=T+i*(bh+gap);let acc=0;s+=`<text x="${L-8}" y="${y+bh/2+5}" text-anchor="end">${lb}</text>`;
+    ser.forEach(se=>{const v=se.v[i];s+=`<rect x="${X(acc)}" y="${y}" width="${v*pw/100}" height="${bh}" fill="${se.c}" stroke="#55615f" stroke-width=".8"/><text x="${X(acc+v/2)}" y="${y+bh/2+5}" text-anchor="middle" style="fill:${se.t||'#1b2424'}">${v}</text>`;acc+=v})});
+  return s+`</svg><div class="legend">${ser.map(se=>`<span><i style="background:${se.c}"></i>${se.n}</span>`).join('')}</div>`;
+}
+function butterfly(names,lo,hi,max,opt={}){
+  const W=600,C=W/2,lw=46,T=10,bh=18,gap=8,H=T+names.length*(bh+gap)+34,pw=C-lw-24,sc=v=>v*pw/max;
+  let s=`<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.name||''}">`;
+  for(let v=0;v<=max;v+=5){s+=`<line x1="${C-lw-sc(v)}" x2="${C-lw-sc(v)}" y1="${T}" y2="${H-30}" stroke="currentColor" opacity=".12" stroke-dasharray="3 3"/><line x1="${C+lw+sc(v)}" x2="${C+lw+sc(v)}" y1="${T}" y2="${H-30}" stroke="currentColor" opacity=".12" stroke-dasharray="3 3"/>`;
+    s+=`<text x="${C-lw-sc(v)}" y="${H-12}" text-anchor="middle">${v.toFixed(1)}</text><text x="${C+lw+sc(v)}" y="${H-12}" text-anchor="middle">${v.toFixed(1)}</text>`}
+  names.forEach((nm,i)=>{const y=T+i*(bh+gap);
+    s+=`<rect x="${C-lw-sc(lo[i])}" y="${y}" width="${sc(lo[i])}" height="${bh}" fill="#cfdc9f" stroke="#55615f" stroke-width=".8"/><text x="${C-lw-sc(lo[i])-5}" y="${y+bh-4}" text-anchor="end">${lo[i].toFixed(1)}</text>`;
+    s+=`<rect x="${C+lw}" y="${y}" width="${sc(hi[i])}" height="${bh}" fill="#6f8a2c" stroke="#55615f" stroke-width=".8"/><text x="${C+lw+sc(hi[i])+5}" y="${y+bh-4}">${hi[i].toFixed(1)}</text>`;
+    s+=`<text x="${C}" y="${y+bh-4}" text-anchor="middle" style="font-weight:700">${nm}</text>`});
+  return s+`<text x="4" y="14">(℃)</text></svg><div class="legend"><span><i style="background:#cfdc9f"></i>최저 기온</span><span><i style="background:#6f8a2c"></i>최고 기온</span></div>`;
+}
+
+const G={};
+const Q=[
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "526 − 286 − 171 + 152", "c": ["201", "211", "221", "231"], "a": 3, "e": "526 − 286 − 171 + 152 = <mark>221</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "563,835 − 407,012 + 20,385", "c": ["176,208", "177,208", "178,208", "179,208"], "a": 2, "e": "563,835 − 407,012 + 20,385 = <mark>177,208</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "372 + 67 × 9 + 76", "c": ["1,051", "1,061", "1,071", "1,081"], "a": 1, "e": "67 × 9 = 603 → 372 + 603 + 76 = <mark>1,051</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "1,208 ÷ 2<sup>2</sup> + 1,300 ÷ 50", "c": ["298", "308", "318", "328"], "a": 4, "e": "1,208 ÷ 2<sup>2</sup> = 302, 1,300 ÷ 50 = 26 → 302 + 26 = <mark>328</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "500 ÷ 25 − 340 ÷ 20", "c": ["1", "2", "3", "4"], "a": 3, "e": "500 ÷ 25 = 20, 340 ÷ 20 = 17 → 20 − 17 = <mark>3</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "53 × 25 − 1,000 − 50", "c": ["265", "275", "285", "295"], "a": 2, "e": "53 × 25 = 1,325 → 1,325 − 1,000 − 50 = <mark>275</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "344 × 7 − 166 × 7", "c": ["1,246", "1,256", "1,266", "1,276"], "a": 1, "e": "344 × 7 = 2,408, 166 × 7 = 1,162 → 2,408 − 1,162 = <mark>1,246</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "120 × 2 + 100 × 4", "c": ["610", "620", "630", "640"], "a": 4, "e": "120 × 2 = 240, 100 × 4 = 400 → 240 + 400 = <mark>640</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "28 × 47 + 782 − 890", "c": ["1,188", "1,198", "1,208", "1,218"], "a": 3, "e": "28 × 47 = 1,316 → 1,316 + 782 − 890 = <mark>1,208</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "(0.873 − 0.34 × 2) + 0.136", "c": ["0.328", "0.329", "0.330", "0.331"], "a": 2, "e": "(0.873 − 0.34 × 2) = 0.193 → 0.193 + 0.136 = <mark>0.329</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "48 × 20 − 49 × 18 + 50 × 21", "c": ["1,128", "1,138", "1,148", "1,158"], "a": 1, "e": "48 × 20 = 960, 49 × 18 = 882, 50 × 21 = 1,050 → 960 − 882 + 1,050 = <mark>1,128</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "575 × 73 − 522 × 60", "c": ["10,355", "10,455", "10,555", "10,655"], "a": 4, "e": "575 × 73 = 41,975, 522 × 60 = 31,320 → 41,975 − 31,320 = <mark>10,655</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "32 × 5 + 269 × 2", "c": ["678", "688", "698", "708"], "a": 3, "e": "32 × 5 = 160, 269 × 2 = 538 → 160 + 538 = <mark>698</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "10,420 + 2,818 ÷ 2 + 294", "c": ["12,023", "12,123", "12,223", "12,323"], "a": 2, "e": "2,818 ÷ 2 = 1,409 → 10,420 + 1,409 + 294 = <mark>12,123</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "9,330 − 3,690 + 1,553", "c": ["7,193", "7,203", "7,213", "7,223"], "a": 1, "e": "9,330 − 3,690 + 1,553 = <mark>7,193</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "772 + 450 − 508 − 266", "c": ["418", "428", "438", "448"], "a": 4, "e": "772 + 450 − 508 − 266 = <mark>448</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "1,216 + 1,146 + 2,291 − 3,152", "c": ["1,481", "1,491", "1,501", "1,511"], "a": 3, "e": "1,216 + 1,146 + 2,291 − 3,152 = <mark>1,501</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "51 + 14 − 4<sup>3</sup>", "c": ["1", "2", "3", "4"], "a": 1, "e": "4<sup>3</sup> = 64 → 51 + 14 − 64 = <mark>1</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "1,045 + 4,895 ÷ 89 − 45", "c": ["1,055", "1,065", "1,075", "1,085"], "a": 1, "e": "4,895 ÷ 89 = 55 → 1,045 + 55 − 45 = <mark>1,055</mark>"},
+ {"t": "계산", "d": "[01~20] 다음 식을 계산한 값을 구하시오.", "b": "1,194 − 0.2 × 410 + 790", "c": ["1,872", "1,882", "1,892", "1,902"], "a": 4, "e": "0.2 × 410 = 82 → 1,194 − 82 + 790 = <mark>1,902</mark>"},
+ {"t": "응용수리(방정식)", "s": "어느 산악회가 회원을 조로 나누려고 한다. 12명씩 조를 짜면 4명이 남고, 10명씩 조를 짜면 조가 2개 늘어나고 6명이 남는다. 산악회 회원은 모두 몇 명인가?", "c": ["100명", "112명", "124명", "136명"], "a": 4, "e": "12명씩 x개 조: 12x + 4 = 10(x + 2) + 6 → x = 11 → <mark>136명</mark>"},
+ {"t": "응용수리(방정식)", "s": "동아리 회원들이 숙소를 예약했다. 방 하나에 6명씩 배정하면 12명이 남고, 7명씩 배정하면 방이 1개 남고 마지막 방에는 2명이 배정된다. 예약한 방은 모두 몇 개인가?", "c": ["21개", "22개", "23개", "24개"], "a": 4, "e": "방 x개: 6x + 12 = 7(x − 2) + 2 → x = <mark>24개</mark>"},
+ {"t": "응용수리(비율)", "s": "1.5L 병에 화장수를 80%씩 담아 48병을 팔던 회사가, 같은 양의 화장수를 새 2.0L 병에 75%씩 담기로 했다. 새 병은 최소 몇 개 필요한가?", "c": ["36개", "38개", "39개", "40개"], "a": 3, "e": "전체 양 48 × 1.2 = 57.6L, 새 병 1개 2.0 × 0.75 = 1.5L<br>57.6 ÷ 1.5 = 38.4 → <mark>39개</mark>"},
+ {"t": "응용수리(확률)", "s": "빨간 공 4개, 하얀 공 6개가 들어 있는 주머니에서 공 2개를 동시에 꺼낼 때, 적어도 1개는 하얀 공일 확률은?", "c": ["<span class=\"fr\"><span>2</span><span>15</span></span>", "<span class=\"fr\"><span>4</span><span>5</span></span>", "<span class=\"fr\"><span>13</span><span>15</span></span>", "<span class=\"fr\"><span>14</span><span>15</span></span>"], "a": 3, "e": "1 − (둘 다 빨강) = 1 − <sub>4</sub>C<sub>2</sub> ÷ <sub>10</sub>C<sub>2</sub> = 1 − <span class=\"fr\"><span>6</span><span>45</span></span> = <mark><span class=\"fr\"><span>13</span><span>15</span></span></mark>"},
+ {"t": "응용수리(확률)", "s": "주머니 A에는 흰 공 3개와 검은 공 2개, 주머니 B에는 흰 공 1개와 검은 공 4개가 있다. 주머니 하나를 임의로 골라 공 1개를 꺼낼 때, 검은 공일 확률은?", "c": ["<span class=\"fr\"><span>3</span><span>5</span></span>", "<span class=\"fr\"><span>2</span><span>3</span></span>", "<span class=\"fr\"><span>7</span><span>10</span></span>", "<span class=\"fr\"><span>4</span><span>5</span></span>"], "a": 1, "e": "<span class=\"fr\"><span>1</span><span>2</span></span> × <span class=\"fr\"><span>2</span><span>5</span></span> + <span class=\"fr\"><span>1</span><span>2</span></span> × <span class=\"fr\"><span>4</span><span>5</span></span> = <span class=\"fr\"><span>1</span><span>5</span></span> + <span class=\"fr\"><span>2</span><span>5</span></span> = <mark><span class=\"fr\"><span>3</span><span>5</span></span></mark>"},
+ {"t": "응용수리(방정식)", "s": "어느 농장에 오리와 개가 있다. 머리 수의 합은 23이고 다리 수의 합은 72일 때, 오리와 개는 각각 몇 마리인가?", "c": ["오리 9마리, 개 14마리", "오리 10마리, 개 13마리", "오리 11마리, 개 12마리", "오리 12마리, 개 11마리"], "a": 2, "e": "모두 오리라면 다리 46개 → 26개 부족 → 개 13마리<br><mark>오리 10마리, 개 13마리</mark>"},
+ {"t": "응용수리(거리·속력)", "s": "시속 60km로 운행하던 지하철이 고장으로 평소의 0.4배 속력으로 운행하여, 평소보다 45분 늦게 도착하였다. 출발역부터 도착역까지의 거리는?", "c": ["15km", "20km", "25km", "30km"], "a": 4, "e": "고장 시 시속 24km: <span class=\"fr\"><span>d</span><span>24</span></span> − <span class=\"fr\"><span>d</span><span>60</span></span> = <span class=\"fr\"><span>3</span><span>4</span></span> → <span class=\"fr\"><span>d</span><span>40</span></span> = <span class=\"fr\"><span>3</span><span>4</span></span> → d = <mark>30km</mark>"},
+ {"t": "응용수리(거리·속력)", "s": "등산을 할 때 올라갈 때는 시속 3km로 걷고, 내려올 때는 올라간 길보다 2km 더 긴 길을 시속 4km로 걸었다. 모두 4시간이 걸렸다면 올라간 길은 몇 km인가?", "c": ["5km", "6km", "7km", "8km"], "a": 2, "e": "<span class=\"fr\"><span>x</span><span>3</span></span> + <span class=\"fr\"><span>x + 2</span><span>4</span></span> = 4 → 4x + 3x + 6 = 48 → x = <mark>6km</mark>"},
+ {"t": "응용수리(나이)", "s": "아버지와 딸의 나이 합은 62세이고, 6년 전 아버지의 나이는 딸 나이의 4배였다. 현재 아버지의 나이는?", "c": ["44세", "46세", "48세", "50세"], "a": 2, "e": "딸 x: (62 − x − 6) = 4(x − 6) → 5x = 80 → x = 16<br>아버지 <mark>46세</mark>"},
+ {"t": "응용수리(나이)", "s": "12세인 철수에게는 2살 위인 누나와 동생이 있다. 아버지의 나이는 세 남매 나이 합의 2배이고, 아버지와 철수의 나이 차는 동생 나이의 10배이다. 동생의 나이는?", "c": ["2세", "3세", "4세", "5세"], "a": 4, "e": "동생 x: 2(12 + 14 + x) − 12 = 10x → 40 + 2x = 10x → x = <mark>5세</mark>"},
+ {"t": "자료해석", "s": "다음은 성별 국민연금 가입자 수이다. 이에 대한 설명으로 옳은 것은?", "c": ["남성 사업장가입자 수는 남성 지역가입자 수의 2배 이상이다.", "여성 임의가입자 수는 남성 임의가입자 수의 6배 이상이다.", "전체 지역가입자 수는 전체 사업장가입자 수의 55% 이상이다.", "전체 가입자 중 여성의 비율은 45% 이상이다."], "a": 1, "e": "<mark>①</mark> 8,050 ÷ 3,860 ≒ 2.09<br>② 5.8배 ③ 약 52.9% ④ 약 44.7%", "box": "<p class=\"cap\">〈성별 국민연금 가입자 수〉</p><p class=\"unit\">(단위 : 천 명)</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>사업장가입자</th><th>지역가입자</th><th>임의가입자</th><th>임의계속가입자</th><th>합계</th></tr></thead><tbody><tr><th>남성</th><td>8,050</td><td>3,860</td><td>50</td><td>180</td><td>12,140</td></tr><tr><th>여성</th><td>5,770</td><td>3,450</td><td>290</td><td>290</td><td>9,800</td></tr><tr><th>전체</th><td>13,820</td><td>7,310</td><td>340</td><td>470</td><td>21,940</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "다음은 S사 직원의 1인당 평균 보수 현황이다. 이에 대한 설명으로 옳지 않은 것은?", "c": ["2020년부터 2023년까지 기본급은 매년 전년보다 증가하였다.", "성과급이 가장 많은 해에 1인당 평균 보수는 전년보다 증가하였다.", "2020~2023년 동안 고정수당은 매년 전년보다 감소하였다.", "2023년 1인당 평균 보수에서 기본급이 차지하는 비중은 65% 이상이다."], "a": 3, "e": "2022년 고정수당 12,970 &gt; 12,860 → <mark>③</mark> 옳지 않음<br>④ 34,970 ÷ 51,000 ≒ 68.6%", "box": "<p class=\"cap\">〈직원 1인당 평균 보수 현황〉</p><p class=\"unit\">(단위 : 천 원)</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>2019년</th><th>2020년</th><th>2021년</th><th>2022년</th><th>2023년</th></tr></thead><tbody><tr><th>기본급</th><td>31,600</td><td>31,780</td><td>32,010</td><td>34,350</td><td>34,970</td></tr><tr><th>고정수당</th><td>13,870</td><td>13,430</td><td>12,860</td><td>12,970</td><td>12,290</td></tr><tr><th>실적수당</th><td>2,270</td><td>2,320</td><td>2,250</td><td>2,130</td><td>2,170</td></tr><tr><th>복리후생비</th><td>950</td><td>1,060</td><td>990</td><td>1,010</td><td>1,030</td></tr><tr><th>성과급</th><td>720</td><td>1,390</td><td>1,120</td><td>860</td><td>540</td></tr><tr><th>1인당 평균 보수</th><td>49,410</td><td>49,980</td><td>49,230</td><td>51,320</td><td>51,000</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "다음은 S제철소에서 생산한 철강의 분야별 출하량이다. 2021년 출하량이 세 번째로 많은 분야의 2019년 대비 2020년 변화를 바르게 설명한 것은?", "c": ["약 8% 증가하였다.", "약 8% 감소하였다.", "약 10% 증가하였다.", "약 10% 감소하였다."], "a": 2, "e": "2021년 3위 가전(5,730) → 4,370 → 4,020: (4,020 − 4,370) ÷ 4,370 ≒ −8% → <mark>약 8% 감소하였다.</mark>", "box": "<p class=\"cap\">〈S제철소 철강 출하량〉</p><p class=\"unit\">(단위 : 천 톤)</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>2019년</th><th>2020년</th><th>2021년</th></tr></thead><tbody><tr><th>자동차</th><td>5,230</td><td>6,140</td><td>7,570</td></tr><tr><th>조선</th><td>3,230</td><td>2,390</td><td>2,450</td></tr><tr><th>건설</th><td>6,720</td><td>5,370</td><td>6,350</td></tr><tr><th>가전</th><td>4,370</td><td>4,020</td><td>5,730</td></tr><tr><th>기타</th><td>3,280</td><td>4,590</td><td>4,650</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "다음은 관측 지점별 기상 평년값이다. 최고 기온이 17℃ 이상이면서 최저 기온이 7℃ 이상인 지점의 강수량 합은?", "c": ["2,598mm", "2,749mm", "2,812mm", "2,955mm"], "a": 2, "e": "해당 지점: D(1,464), G(1,285) → <mark>2,749mm</mark><br>C, F는 최저 기온 5.9℃", "box": "<p class=\"cap\">〈관측 지점별 기상 평년값〉</p><p class=\"unit\">(단위 : ℃, mm)</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>지점</th><th>평균 기온</th><th>최고 기온</th><th>최저 기온</th><th>강수량</th></tr></thead><tbody><tr><th>A</th><td>12.3</td><td>16.2</td><td>8.5</td><td>1,402</td></tr><tr><th>B</th><td>10.2</td><td>16.2</td><td>4.7</td><td>1,391</td></tr><tr><th>C</th><td>11.1</td><td>17.2</td><td>5.9</td><td>1,347</td></tr><tr><th>D</th><td>13.1</td><td>17.5</td><td>9.2</td><td>1,464</td></tr><tr><th>E</th><td>12.6</td><td>16.8</td><td>8.6</td><td>1,238</td></tr><tr><th>F</th><td>11.2</td><td>17.7</td><td>5.9</td><td>1,222</td></tr><tr><th>G</th><td>11.9</td><td>17.3</td><td>7.2</td><td>1,285</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "위 자료에 대한 설명으로 옳은 것은?", "c": ["평균 기온이 가장 높은 지점은 강수량도 가장 많다.", "최고 기온과 최저 기온의 차가 가장 큰 지점은 C이다.", "강수량이 1,300mm 이상인 지점은 3곳이다.", "최저 기온이 가장 낮은 지점은 강수량이 가장 적다."], "a": 1, "e": "<mark>①</mark> D: 평균 13.1℃, 강수량 1,464mm 모두 최고<br>② F(11.8℃) ③ 4곳 ④ 최소 강수량은 F", "box": "<p class=\"cap\">〈관측 지점별 기상 평년값〉</p><p class=\"unit\">(단위 : ℃, mm)</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>지점</th><th>평균 기온</th><th>최고 기온</th><th>최저 기온</th><th>강수량</th></tr></thead><tbody><tr><th>A</th><td>12.3</td><td>16.2</td><td>8.5</td><td>1,402</td></tr><tr><th>B</th><td>10.2</td><td>16.2</td><td>4.7</td><td>1,391</td></tr><tr><th>C</th><td>11.1</td><td>17.2</td><td>5.9</td><td>1,347</td></tr><tr><th>D</th><td>13.1</td><td>17.5</td><td>9.2</td><td>1,464</td></tr><tr><th>E</th><td>12.6</td><td>16.8</td><td>8.6</td><td>1,238</td></tr><tr><th>F</th><td>11.2</td><td>17.7</td><td>5.9</td><td>1,222</td></tr><tr><th>G</th><td>11.9</td><td>17.3</td><td>7.2</td><td>1,285</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "다음은 A신도시의 쓰레기 처리 관련 통계이다. 이에 대한 설명으로 옳지 않은 것은?", "c": ["종량제 봉투 가격이 오를수록 쓰레기 발생량은 줄었다.", "2022년 종량제 봉투 가격은 2019년의 4배이다.", "쓰레기 발생량은 매년 전년 대비 10% 이상 감소하였다.", "2022년에는 쓰레기 관련 예산의 적자가 없다."], "a": 3, "e": "2021년: (4,521 − 4,209) ÷ 4,521 ≒ 6.9% 감소 → <mark>③</mark> 옳지 않음", "box": "<p class=\"cap\">〈A신도시 쓰레기 처리 관련 통계〉</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>2019년</th><th>2020년</th><th>2021년</th><th>2022년</th></tr></thead><tbody><tr><th>1kg 종량제 봉투 가격</th><td>100원</td><td>200원</td><td>300원</td><td>400원</td></tr><tr><th>쓰레기 1kg당 처리 비용</th><td>400원</td><td>400원</td><td>400원</td><td>400원</td></tr><tr><th>쓰레기 발생량(톤)</th><td>5,013</td><td>4,521</td><td>4,209</td><td>4,007</td></tr><tr><th>관련 예산 적자</th><td>15억 원</td><td>9억 원</td><td>4억 원</td><td>0원</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "금연 프로그램에 참여한 A씨는 6회 상담을 받고 금연보조제를 6주 구입했다. 다음 지원 현황에 따를 때 A씨가 부담하는 금액은?", "c": ["30,000원", "33,000원", "36,000원", "39,000원"], "a": 3, "e": "상담 30,000 × 10% × 6 = 18,000원<br>보조제 12,000 × 25% × 6 = 18,000원 → <mark>36,000원</mark>", "box": "<p class=\"cap\">〈금연 프로그램 지원 현황〉</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>진료 및 상담</th><th>금연보조제</th></tr></thead><tbody><tr><th>가격</th><td>30,000원/회</td><td>12,000원/주</td></tr><tr><th>지원 비율</th><td>90%</td><td>75%</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "다음은 어느 해 출생아 수이다. 출생 성비(여아 100명당 남아 수)는? (단, 소수점 둘째 자리에서 반올림한다)", "c": ["107.1", "108.2", "109.0", "110.5"], "a": 1, "e": "120 ÷ 112 × 100 ≒ <mark>107.1</mark>", "box": "<p class=\"cap\">〈성별 출생아 수〉</p><p class=\"unit\">(단위 : 천 명)</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>남아</th><th>여아</th></tr></thead><tbody><tr><th>출생아 수</th><td>120</td><td>112</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "S사는 휴대폰 부품 A, B를 생산한다. 한 달 동안 생산되는 A와 B의 불량품 개수의 차는?", "c": ["65개", "75개", "85개", "95개"], "a": 2, "e": "A 3,000 × 0.2 = 600, B 4,500 × 0.15 = 675 → <mark>75개</mark>", "box": "<p class=\"cap\">〈부품별 생산 개수 및 불량률〉</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>A 부품</th><th>B 부품</th></tr></thead><tbody><tr><th>한 달 생산 개수</th><td>3,000개</td><td>4,500개</td></tr><tr><th>불량률</th><td>20%</td><td>15%</td></tr></tbody></table></div>"},
+ {"t": "자료해석", "s": "다음은 자원봉사 참여 현황이다. 참여율의 전년 대비 증가 폭이 가장 큰 해는?", "c": ["2019년", "2020년", "2021년", "2022년"], "a": 4, "e": "증가 폭: 1.0, 1.0, 1.0, 2.0%p → <mark>2022년</mark>", "box": "<p class=\"cap\">〈자원봉사 참여 현황〉</p><div class=\"scroll\"><table class=\"dt\"><thead><tr><th>구분</th><th>2018년</th><th>2019년</th><th>2020년</th><th>2021년</th><th>2022년</th></tr></thead><tbody><tr><th>성인 인구(천 명)</th><td>37,500</td><td>38,000</td><td>38,400</td><td>38,800</td><td>39,000</td></tr><tr><th>참여 인구(천 명)</th><td>1,875</td><td>2,280</td><td>2,688</td><td>3,104</td><td>3,900</td></tr><tr><th>참여율(%)</th><td>5.0</td><td>6.0</td><td>7.0</td><td>8.0</td><td>10.0</td></tr></tbody></table></div>"}
+];
+Q.forEach((q,i)=>q.n=i+1);
+const LIMIT=15*60;
+
+let set=[],ans={},flag={},cur=0,t0=0,limit=LIMIT,tick=null,used=0;
+
+function qHTML(q,mode,mine){
+  const grp=q.g?G[q.g]:null, dir=grp?grp.dir:q.d;
+  const box=grp?`<div class="box left">${grp.box}</div>`:'';
+  const own=q.b?`<div class="box">${q.b}</div>`:q.box?`<div class="box left">${q.box}</div>`:'';
+  const cols=q.cols===1?'':q.cols===2?'c2':'c4';
+  const ch=q.c.map((c,k)=>{let cl='ch opt';const v=k+1;
+    if(mode==='exam'&&ans[q.n]===v)cl+=' on';
+    if(mode==='rev'){if(v===q.a)cl+=' right';else if(v===mine)cl+=' wrong'}
+    return `<button class="${cl}" data-v="${v}" ${mode==='rev'?'tabindex="-1"':''}><span class="n">${v}</span><span>${c}</span></button>`}).join('');
+  return `${dir?`<p class="dir">${dir}</p>`:''}${box}${q.s?`<p class="stem">${q.s}</p>`:''}${own}<div class="choices ${cols}">${ch}</div>`;
+}
+
+function render(){
+  const q=set[cur];
+  $('qcard').innerHTML=`<div class="qhead"><span class="qno">${String(q.n).padStart(2,'0')}</span><span class="tag">${q.t.replace(/\(.*\)/,'')}</span><button class="flag ${flag[q.n]?'on':''}" id="fl">☆ 검토</button></div>${qHTML(q,'exam')}<div class="nav"><button id="pv" ${cur===0?'disabled':''}>← 이전</button><button class="nx" id="nx">${cur===set.length-1?'제출하기':'다음 →'}</button></div>`;
+  $('cnt').textContent=`${cur+1} / ${set.length}`;
+  omr();
+}
+function omr(){
+  const done=set.filter(q=>ans[q.n]).length;
+  $('ost').textContent=`표기 ${done} · 미표기 ${set.length-done} · 검토 ${set.filter(q=>flag[q.n]).length}`;
+  $('og').innerHTML=set.map((q,i)=>`<div class="orow ${i===cur?'cur':''} ${flag[q.n]?'fl':''}"><button class="k" data-go="${i}">${String(q.n).padStart(2,'0')}</button>${[1,2,3,4].map(v=>`<button class="ob ${ans[q.n]===v?'on':''}" data-i="${i}" data-v="${v}" aria-label="${q.n}번 ${v}">${v}</button>`).join('')}</div>`).join('');
+}
+function pick(n,v){ans[n]=ans[n]===v?undefined:v;render()}
+function go(i){cur=Math.max(0,Math.min(set.length-1,i));render();$('qcard').scrollIntoView({block:'nearest'})}
+
+function start(list){
+  set=list;ans={};flag={};cur=0;limit=list.length===40?LIMIT:Math.max(60,Math.round(list.length*22.5));
+  t0=Date.now();
+  ['start','res'].forEach(id=>$(id).classList.add('hide'));
+  ['bar','exam'].forEach(id=>$(id).classList.remove('hide'));
+  render();clearInterval(tick);tick=setInterval(clock,250);clock();scrollTo(0,0);
+}
+function clock(){
+  const left=Math.max(0,limit-Math.floor((Date.now()-t0)/1000));
+  const el=$('timer');el.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
+  el.classList.toggle('warn',left<=60);
+  if(left===0)finish(true);
+}
+function ask(){
+  const un=set.filter(q=>!ans[q.n]).length,fl=set.filter(q=>flag[q.n]).length;
+  $('mt').textContent='답안을 제출할까요?';
+  $('mp').textContent=(un?`미표기 ${un}문항`:'모든 문항 표기 완료')+(fl?` · 검토 표시 ${fl}문항`:'')+'. 제출 후에는 수정할 수 없습니다.';
+  $('modal').classList.remove('hide');$('my').focus();
+}
+function finish(auto){
+  clearInterval(tick);$('modal').classList.add('hide');
+  used=Math.min(limit,Math.floor((Date.now()-t0)/1000));
+  ['bar','exam'].forEach(id=>$(id).classList.add('hide'));
+  result(auto);
+}
+
+let filt='all';
+function result(auto){
+  const ok=set.filter(q=>ans[q.n]===q.a).length,tot=set.length,pct=Math.round(ok/tot*100);
+  const types={};set.forEach(q=>{const k=q.t.replace(/\(.*\)/,'');(types[k]??={o:0,n:0}).n++;if(ans[q.n]===q.a)types[k].o++});
+  const un=set.filter(q=>!ans[q.n]).length;
+  $('res').innerHTML=`
+  ${auto?'<p style="margin:0 0 12px;color:var(--bad);font-weight:700">시간이 종료되어 자동 제출되었습니다.</p>':''}
+  <div class="score">
+    <div class="ring" style="background:conic-gradient(var(--sel) ${pct}%,var(--line) 0)"><div><span>정답 수</span><b>${ok}</b><span>/ ${tot}문항</span></div></div>
+    <div>
+      <div class="kv"><div>정답률<b>${pct}%</b></div><div>오답<b>${tot-ok-un}</b></div><div>미응답<b>${un}</b></div><div>소요시간<b>${Math.floor(used/60)}분 ${used%60}초</b></div></div>
+      <div class="types"><h3>유형별 정답률</h3>${Object.entries(types).map(([k,v])=>{const p=Math.round(v.o/v.n*100);return `<div class="trow ${p<60?'weak':''}"><span>${k}</span><span class="tbar"><i style="width:${p}%"></i></span><span class="p">${v.o}/${v.n}</span></div>`}).join('')}</div>
+    </div>
+  </div>
+  <div id="saveBox"></div>
+  <div class="acts"><button class="pri" id="again">처음부터 다시 풀기</button><a href="real.html" style="display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:inherit">실전연습 목록</a>${tot-ok?`<button id="wrong">틀린 문제만 다시 풀기 (${tot-ok}문항)</button>`:''}</div>
+  <h2 style="margin:0 0 10px;font-size:22px">문항별 채점 · 해설</h2>
+  <div class="filt">${[['all','전체'],['x','오답'],['n','미응답'],['o','정답']].map(([k,l])=>`<button data-f="${k}" class="${filt===k?'on':''}">${l}</button>`).join('')}</div>
+  <div id="list"></div>`;
+  $('res').classList.remove('hide');scrollTo(0,0);list();
+  if(typeof mountSave==='function')mountSave($('saveBox'),{test:tot===40?'실전연습(10)':'실전연습(10) 오답 다시',total:tot,solved:tot-un,correct:ok,sec:used});
+}
+function list(){
+  const rows=set.filter(q=>{const m=ans[q.n],st=!m?'n':m===q.a?'o':'x';return filt==='all'||filt===st});
+  $('list').innerHTML=rows.length?rows.map(q=>{const m=ans[q.n],st=!m?'n':m===q.a?'o':'x';
+    return `<details class="item"><summary><span class="mk ${st}">${st==='o'?'O':st==='x'?'X':'–'}</span><span class="inum">${String(q.n).padStart(2,'0')}</span><span class="ityp">${q.t}</span><span class="ians">내 답 ${m?N[m-1]:'없음'} · 정답 ${N[q.a-1]}</span></summary><div class="ibody">${qHTML(q,'rev',m)}<div class="exp"><b class="h">해설 · 정답 ${N[q.a-1]}</b>${q.e}</div></div></details>`}).join(''):'<p style="color:var(--mute)">해당하는 문항이 없습니다.</p>';
+}
+
+$('go').onclick=()=>start(Q.slice());
+$('sub').onclick=ask;
+$('mn').onclick=()=>$('modal').classList.add('hide');
+$('my').onclick=()=>finish(false);
+$('qcard').addEventListener('click',e=>{
+  const c=e.target.closest('.ch');if(c){pick(set[cur].n,+c.dataset.v);return}
+  if(e.target.closest('#fl')){const n=set[cur].n;flag[n]=!flag[n];render();return}
+  if(e.target.closest('#pv'))go(cur-1);
+  if(e.target.closest('#nx')){cur===set.length-1?ask():go(cur+1)}
+});
+$('og').addEventListener('click',e=>{
+  const b=e.target.closest('.ob');if(b){cur=+b.dataset.i;pick(set[cur].n,+b.dataset.v);return}
+  const k=e.target.closest('[data-go]');if(k)go(+k.dataset.go);
+});
+$('res').addEventListener('click',e=>{
+  if(e.target.closest('#again'))start(Q.slice());
+  if(e.target.closest('#wrong')){const w=set.filter(q=>ans[q.n]!==q.a);start(w)}
+  const fb=e.target.closest('[data-f]');if(fb){filt=fb.dataset.f;document.querySelectorAll('.filt button').forEach(b=>b.classList.toggle('on',b===fb));list()}
+});
+document.addEventListener('keydown',e=>{
+  if($('exam').classList.contains('hide')||!$('modal').classList.contains('hide'))return;
+  if(/^[1-4]$/.test(e.key))pick(set[cur].n,+e.key);
+  else if(e.key==='ArrowRight')go(cur+1);
+  else if(e.key==='ArrowLeft')go(cur-1);
+});
+}
+</script>
+</body>
+</html>
