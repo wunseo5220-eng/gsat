@@ -421,7 +421,64 @@ const GEN = (() => {
       sol: `${names[i1]} 증가량 ${neg(d1)}, ${names[i2]} 증가량 ${neg(d2)} → "${st2[0]}" ${hl("✘")}<br>나머지: 전체 ${c(s1)} → ${c(s2)}, 2025년 최대 ${names[y2.indexOf(Math.max(...y2))]} (${c(Math.max(...y2))}개) ✔<br>${st}쉬운 선지부터 지우고, 계산은 마지막에` };
   }];
 
-  const ALL = { calc, cmp, sym, hal, salt, price, ratio, speed, work, lcm: lcmG, case: cas, avg, eq, data };
+  // ───────── 시계 · 날짜 ─────────
+  const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+  const angOf = (h, m) => { const a = Math.abs(30 * h - 5.5 * m); return a > 180 ? 360 - a : a; };
+  const degCh = v => { const s = [v]; for (const d of [5, -5, 10, -10, 15]) if (s.length < 4 && v + d > 0 && v + d <= 180 && !s.includes(v + d)) s.push(v + d); s.sort((a, b) => a - b); return { ch: s.map(x => x + "°"), ans: s.indexOf(v) }; };
+  const dayCh = (k) => { const st0 = ri(0, 3); const ds = [0, 1, 2, 3].map(i => DAYS[(k - st0 + i + 7) % 7] + "요일"); return { ch: ds, ans: st0 }; };
+  const MD = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const clock = [
+    () => { let h, m, v; do { h = ri(1, 11); m = pick([10, 20, 30, 40, 50, 15, 45]); v = angOf(h, m); } while (!Number.isInteger(v) || v === 0);
+      return out(`${h}시 ${m}분일 때 시침과 분침이 이루는 작은 각도는?`, degCh(v),
+        `시침 ${30 * h} + 0.5 × ${m} = ${30 * h + m / 2}°, 분침 6 × ${m} = ${6 * m}°<br>차이 ${Math.abs(30 * h + m / 2 - 6 * m)}°${Math.abs(30 * h - 5.5 * m) > 180 ? " → 360°에서 빼기" : ""} → ${hl(v + "°")}<br>${st}각도 = |30 × 시 − 5.5 × 분|`); },
+    () => { const fast = Math.random() < 0.5, d = pick([10, 15, 20, 30]); let h, m, H, M, v;
+      do { H = ri(1, 11); M = pick([0, 10, 20, 30, 40]); const t = H * 60 + M + (fast ? d : -d); h = Math.floor(t / 60); m = t % 60; v = angOf(H, M); } while (h < 1 || h > 12 || !Number.isInteger(v) || v === 0);
+      return out(`실제보다 ${d}분 ${fast ? "빠른" : "느린"} 시계가 ${h}시 ${m ? m + "분" : "정각"}을 가리키고 있다. 실제 시각에 시침과 분침이 이루는 작은 각도는?`, degCh(v),
+        `${fast ? "빠른 시계 → 실제는 " + d + "분 전" : "느린 시계 → 실제는 " + d + "분 후"}: 실제 ${H}시 ${M ? M + "분" : "정각"}<br>|30 × ${H} − 5.5 × ${M}| → ${hl(v + "°")}`); },
+    () => { const s = ri(0, 6), n = pick([50, 60, 75, 90, 100, 150, 200, 365]); const k = (s + n) % 7;
+      return out(`오늘이 ${DAYS[s]}요일이라면 ${n}일 후는 무슨 요일인가?`, dayCh(k), `${n} ÷ 7 = ${Math.floor(n / 7)} … ${n % 7} → ${DAYS[s]}요일 + ${n % 7} = ${hl(DAYS[k] + "요일")}`); },
+    () => { let m1, d1, m2, d2; do { m1 = ri(1, 10); d1 = ri(1, 28); m2 = m1 + ri(1, 2); d2 = ri(1, 28); } while (m2 > 12);
+      const s = ri(0, 6); let n = MD[m1 - 1] - d1 + d2; for (let mm = m1 + 1; mm < m2; mm++) n += MD[mm - 1]; const k = (s + n) % 7;
+      const leap = m1 <= 2 && m2 > 2; if (leap) return clock[2]();
+      return out(`어느 해 ${m1}월 ${d1}일이 ${DAYS[s]}요일이라면, 같은 해 ${m2}월 ${d2}일은 무슨 요일인가?`, dayCh(k),
+        `${m1}월(${MD[m1 - 1]}일)의 남은 날 ${MD[m1 - 1] - d1}일${m2 - m1 > 1 ? ` + ${m1 + 1}월 ${MD[m1]}일` : ""} + ${d2}일 = ${n}일<br>${n} ÷ 7의 나머지 ${n % 7} → ${hl(DAYS[k] + "요일")}`); },
+  ];
+
+  // ───────── 도형 · 간격 ─────────
+  const shape = [
+    () => { const g = pick([4, 5, 6, 8, 10, 12, 15]), k = ri(8, 25), L = g * k, both = Math.random() < 0.4, v = (k + 1) * (both ? 2 : 1);
+      return out(`길이 ${L}m인 길 ${both ? "양쪽" : "한쪽"}에 처음과 끝을 포함하여 ${g}m 간격으로 나무를 심으려고 한다. 필요한 나무는 몇 그루인가?`, numCh(v, [k * (both ? 2 : 1), v + (both ? 2 : 1), v + 2], x => c(x) + "그루", 1),
+        `간격 수 ${L} ÷ ${g} = ${k} → 직선은 + 1 → ${k + 1}그루${both ? ` → 양쪽 × 2 = ${v}그루` : ""} → ${hl(v + "그루")}`); },
+    () => { const g = pick([3, 4, 5, 6, 8]), k = ri(10, 30), L = g * k;
+      return out(`둘레가 ${L}m인 원 모양 호수 둘레에 ${g}m 간격으로 깃발을 꽂으려고 한다. 필요한 깃발은 몇 개인가?`, numCh(k, [k + 1, k - 1, k + 2], x => c(x) + "개", 1),
+        `원형은 간격 수 = 개수 → ${L} ÷ ${g} = ${hl(k + "개")}<br>${st}직선 길과 달리 +1 하지 않음`); },
+    () => { let a, b; do { a = pick([12, 15, 16, 18, 20, 24, 30, 36]); b = pick([18, 20, 24, 27, 30, 36, 40, 45]); } while (a === b || lcm(a, b) === a * b || lcm(a, b) > 180);
+      const L = lcm(a, b), v = L / a;
+      return out(`톱니가 ${a}개인 톱니바퀴 A와 ${b}개인 톱니바퀴 B가 맞물려 돌고 있다. 처음 맞물렸던 톱니끼리 다시 맞물리려면 A는 최소 몇 바퀴 돌아야 하는가?`, numCh(v, [L / b, v + 1, v * 2], x => c(x) + "바퀴", 1),
+        `${jo(a, "와과")} ${b}의 최소공배수 = ${L} → A ${L} ÷ ${a} = ${hl(v + "바퀴")} (B는 ${L / b}바퀴)`); },
+    () => { const g = pick([2, 3, 4, 5, 6]); let p, q, r; do { p = ri(2, 6); q = ri(2, 6); r = ri(1, 4); } while (gcd(gcd(p, q), r) > 1 || p === q);
+      const v = p * q * r;
+      return out(`가로 ${g * p}cm, 세로 ${g * q}cm, 높이 ${g * r}cm인 직육면체를 남김없이 잘라 가장 큰 같은 크기의 정육면체를 만들려고 한다. 정육면체는 몇 개 만들어지는가?`, numCh(v, [v * 2, p * q, v + p * q], x => c(x) + "개", 2),
+        `최대공약수 = ${g}cm → ${p} × ${q} × ${r} = ${hl(v + "개")}`); },
+  ];
+
+  // ───────── 규칙 · 자연수 ─────────
+  const pattern = [
+    () => { const a0 = ri(1, 9), d0 = ri(1, 4), dd = ri(1, 3), seq = [a0]; let d = d0; for (let i = 0; i < 5; i++) { seq.push(seq[seq.length - 1] + d); d += dd; } const v = seq[5];
+      return out(E(seq.slice(0, 5).join(", ")).replace(" = (　)", ", (　)"), numCh(v, [v + dd, v - dd, v + 2 * dd], c, dd),
+        `차: ${seq.slice(1, 5).map((x, i) => x - seq[i]).join(", ")} → 차가 ${dd}씩 커짐 → 다음 차 ${v - seq[4]}<br>${seq[4]} + ${v - seq[4]} = ${hl(v)}`); },
+    () => { const a = ri(1, 7), b = ri(a + 1, 9), s = a + b, d = 9 * (b - a), v = 10 * a + b;
+      return out(`두 자리 자연수의 십의 자리 숫자와 일의 자리 숫자의 합은 ${s}이다. 두 숫자의 자리를 바꾼 수는 처음 수보다 ${d} 크다. 처음 수는?`, numCh(v, [10 * b + a, v + 9, v - 9 > 9 ? v - 9 : v + 18], c, 9),
+        `9(b − a) = ${d} → b − a = ${b - a}, a + b = ${s}<br>a = ${a}, b = ${b} → ${hl(v)}<br>${st}바꾼 수 − 처음 수 = 9 × (두 숫자의 차)`); },
+    () => { const odd = Math.random() < 0.5, x = odd ? 2 * ri(5, 30) + 1 : ri(10, 60), g = odd ? 2 : 1, S = 3 * x, v = x + g;
+      return out(`연속하는 세 ${odd ? "홀수" : "자연수"}의 합이 ${S}일 때, 가장 큰 수는?`, numCh(v, [x, v + g, x - g], c, g),
+        `가운데 수 = ${S} ÷ 3 = ${x} → 가장 큰 수 ${x} + ${g} = ${hl(v)}`); },
+    () => { const st0 = ri(2, 6), d = ri(2, 4), k = ri(15, 40), v = st0 + d * (k - 1), tb = [1, 2, 3, 4, 5].map(i => st0 + d * (i - 1));
+      return out(`기계 대수에 따라 하루 생산량이 다음과 같이 늘어난다. 기계가 ${k}대일 때 하루 생산량은?<table class="t"><tr><th>기계 수(대)</th>${[1, 2, 3, 4, 5].map(i => `<td>${i}</td>`).join("")}</tr><tr><th>생산량(개)</th>${tb.map(x => `<td>${x}</td>`).join("")}</tr></table>`,
+        numCh(v, [v + d, v - d, d * k], x => c(x) + "개", d), `1대 늘 때마다 ${d}개 증가 → ${st0} + ${d} × (${k} − 1) = ${hl(v + "개")}`); },
+  ];
+
+  const ALL = { calc, cmp, sym, hal, salt, price, ratio, speed, work, lcm: lcmG, clock, shape, pattern, case: cas, avg, eq, data };
   return {
     has: id => !!ALL[id],
     make(id, n = 5) { // 한 묶음 안에서 문제 모양이 겹치지 않게 돌려 가며 뽑는다
