@@ -55,19 +55,21 @@
 <script src="common.js?v=4"></script>
 <script src="mock-data.js"></script>
 <script src="mock-data2.js"></script>
+<script src="mock-data3.js"></script>
 <script src="rebalance.js"></script>
 <script src="record-api.js?v=6"></script>
 <script>
 mountHeader("mock.html","타이머 모의고사","수험서 구성 기준 · 40문항");
 let cur=0,picks=[],total=0,end=0,iv=null,done=false;
 const qs=()=>MOCKS[cur].qs;
-const SRC={"고시넷형":"2025 고시넷","해커스형":"해커스 GSAT 5급","시대에듀형":"시대에듀(SD에듀) GSAT 5급"};
+const SRC={"고시넷형":"2025 고시넷","백발백중형":"해커스 GSAT 5급(백발백중 적중문제)","해커스형":"해커스 GSAT 5급","시대에듀형":"시대에듀(SD에듀) GSAT 5급"};
 const secsOf=()=>MOCKS[cur].secs||SECS;
 function drawSets(){document.getElementById("sets").innerHTML=MOCKS.map((m,i)=>`<button class="btn ${i===cur?"":"sub"}" onclick="cur=${i};drawSets()">${m.name.replace("모의고사 ","")} · ${m.src}</button>`).join("");
   document.getElementById("ttl").textContent=`⏱️ 수리 ${MOCKS[cur].name} (40문항)`;
   document.getElementById("srcNote").innerHTML=`${SRC[MOCKS[cur].src]} 수험서의 모의고사 구성을 참고했습니다. <span style="color:var(--sub)">(삼성 공식 구성 아님)</span>`;
   document.getElementById("secTags").innerHTML=secsOf().map(s=>`<span class="tag c">${s[0]}~${s[1]} ${s[2]}</span>`).join("")}
 drawSets();
+{const h=parseInt(location.hash.slice(1));if(h>=1&&h<=MOCKS.length){cur=h-1;drawSets()}}
 function head(no){return secsOf().find(s=>s[0]===no)}
 function qCard(p,i,mode){
   const no=i+1,h=head(no);
