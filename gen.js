@@ -113,15 +113,11 @@ const GEN = (() => {
       return out(E(`${c(n)} × ${p}%`), numCh(v, [n * tens / 100, v * 10, n * (p + 10) / 100, v / 10]),
         `10% = ${c(n / 10)}<br>${tens}% = ${c(n * tens / 100)}, ${rest}% = ${c(r6(n * rest / 100))}<br>합: ${hl(c(v))}`);
     },
-    () => { // 거듭제곱·음수
-      const a = ri(2, 5), b = ri(2, 4), k = ri(2, 6) * b, s = ri(0, 1);
-      const p1 = s ? a * a : -(a * a * a), p2 = k / b;
-      const v = p1 - p2;
-      const e1 = s ? `(−${a})<sup>2</sup>` : `(−${a})<sup>3</sup>`;
-      const vals = [v, -p1 - p2, p1 + p2, v + 2, v - 2, -v];
-      const uniq = [...new Set(vals)].slice(0, 4).sort((x, y) => x - y);
-      return { q: E(`${e1} − ${k} ÷ ${b}`), ch: uniq.map(neg), ans: uniq.indexOf(v),
-        sol: `${e1} = ${neg(p1)} (${s ? "짝수 번 → 양수" : "홀수 번 → 음수"})<br>${k} ÷ ${b} = ${p2}<br>${neg(p1)} − ${p2} = ${hl(neg(v))}` };
+    () => { // 약분 (기약분수)
+      let p, q; do { q = ri(3, 12); p = ri(1, q - 1); } while (gcd(p, q) > 1);
+      const g = pick([6, 7, 8, 9, 12, 14, 15, 18]), n = p * g, d = q * g;
+      return { q: `${F(n, d)}을 기약분수로 나타내면?`, ...(() => { const o = frCh([p, q], [[p + 1, q], [p, q + 1], [p + 1, q + 1], [Math.max(1, p - 1), q]]); return { ch: o.ch, ans: o.ans }; })(),
+        sol: `${n}와 ${d}의 최대공약수 ${g}로 나누기<br>${n} ÷ ${g} = ${p}, ${d} ÷ ${g} = ${q} → ${hl(FX([p, q]))}<br>${st}한 번에 안 보이면 2, 3, 5, 7로 여러 번 나눠도 됩니다` };
     },
   ];
 

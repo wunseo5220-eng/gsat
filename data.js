@@ -78,7 +78,7 @@ const PRACTICE=[
 
 // 문제집 구조에 맞춰 추가한 유형 (앞 19문항 대비)
 TYPES.unshift(
-  {id:"calc",name:"🧮 식의 값 (음수·√)",tip:`<span class="hl">곱셈·나눗셈 먼저, 덧셈·뺄셈은 나중</span><br><span class="star"></span>음수 × 음수 = 양수, (−2)<sup>3</sup>처럼 <span class="ul">홀수 번 곱하면 음수</span><br><span class="star"></span>√는 문자처럼: ${R(3,2)} + ${R(3,5)} = ${R(3,7)} (√ 안이 같을 때만)<br><span class="star"></span>${R(12)} = ${R(3,2)}, ${R(8)} = ${R(2,2)} (안에서 4를 빼내기)`},
+  {id:"calc",name:"🧮 사칙연산 · 분수·소수",tip:`<span class="hl">곱셈·나눗셈 먼저, 덧셈·뺄셈은 나중</span> (괄호가 있으면 괄호부터)<br><span class="star"></span>약분: 분자·분모를 <span class="ul">최대공약수</span>로 나누기 ${F(84,126)} → ${F(2,3)}<br><span class="star"></span>통분: 분모를 <span class="ul">최소공배수</span>로 맞춘 뒤 분자끼리 더하기·빼기<br><span class="star"></span>분수 ÷ 분수 = 뒤의 분수를 뒤집어 곱하기 · 소수와 분수가 섞이면 한쪽으로 통일`},
   {id:"cmp",name:"⚖️ 대소 비교",tip:`<span class="hl">끝까지 계산하지 않습니다.</span><br><span class="star"></span>한쪽을 2배·반으로 바꿔 모양을 맞추기: 213×64 = 426×32<br><span class="star"></span>나눗셈은 B를 곱해서 비교: A÷601 vs 9 → 601×9와 비교<br><span class="star"></span>분수는 <span class="ul">엇갈려 곱하기</span>: ${F(13,20)} vs ${F(2,3)} → 13×3 vs 2×20`},
   {id:"sym",name:"🔣 기호 연산",tip:`<span class="hl">기호를 규칙대로 바꿔 쓰기만 하면 됩니다.</span><br><span class="star"></span>A 자리에 앞 숫자, B 자리에 뒤 숫자<br><span class="star"></span><span class="ul">괄호 안부터</span> 계산해서 숫자 하나로 만든 뒤 바깥 기호 적용`},
   {id:"hal",name:"📏 할·푼·리",tip:`<span class="hl">할 = 0.1 (10%) · 푼 = 0.01 (1%) · 리 = 0.001 (0.1%)</span><br><span class="star"></span>3할 6푼 5리 = 0.365 → 소수 셋째 자리까지 그대로 적기<br><span class="star"></span>단위 먼저: 1L = 1,000mL, 1km = 1,000m<br><span class="star"></span>성공률: 성공 ÷ 전체 → 0.45 = 4할 5푼`},
@@ -87,9 +87,9 @@ TYPES.splice(TYPES.findIndex(t=>t.id==="avg")+1,0,
   {id:"eq",name:"🐔 개수 맞히기 (연립)",tip:`<span class="hl">"모두 한쪽이라면?"</span> 으로 시작합니다.<br><span class="star"></span>닭·토끼 50마리, 다리 140개 → 모두 닭이면 100개, 40개 부족 → 토끼 한 마리당 +2 → 20마리<br><span class="star"></span>선지를 하나씩 대입해 보는 것도 빠른 방법`});
 
 PRACTICE.push(
-  {type:"calc",q:E2("(−3)<sup>2</sup> − 2<sup>3</sup> = ( )"),ch:["−17","−1","1","17"],ans:2,sol:`(−3)<sup>2</sup> = 9 (음수 두 번 → 양수), 2<sup>3</sup> = 8 → 9 − 8 = <span class="hl">1</span>`},
-  {type:"calc",q:E2(`${R(3,2)} + ${R(12)} = ( )`),ch:[R(15),R(3,3),R(3,4),R(15,2)],ans:2,sol:`${R(12)} = ${R(3,2)} → ${R(3,2)} + ${R(3,2)} = <span class="hl">${R(3,4)}</span>`},
-  {type:"calc",q:E2(`${F(1,2,1)} + ${F(2,3)} = ( )`),ch:[F(1,6,1),F(1,6),F(1,5),F(7,6)],ans:1,sol:`${F(3,6,1)} + ${F(4,6)} = <span class="hl">${F(1,6)}</span>`},
+  {type:"calc",q:`${F(84,126)}을 기약분수로 나타내면?`,ch:[F(3,4),F(2,3),F(4,7),F(7,9)],ans:1,sol:`84와 126의 최대공약수 42로 나누기<br>84 ÷ 42 = 2, 126 ÷ 42 = 3 → <span class="hl">${F(2,3)}</span><br><span class="star"></span>한 번에 안 보이면 2, 3, 7로 여러 번 나눠도 됩니다`},
+  {type:"calc",q:E2(`0.25 + ${F(3,8)} = ( )`),ch:[F(1,2),F(5,8),F(3,4),F(7,8)],ans:1,sol:`0.25 = ${F(1,4)} = ${F(2,8)} (분모 8로 통분)<br>${F(2,8)} + ${F(3,8)} = <span class="hl">${F(5,8)}</span>`},
+  {type:"calc",q:E2(`${F(1,2)} + ${F(2,3)} = ( )`),ch:[F(3,5),F(5,6),F(7,6),F(4,3)],ans:2,sol:`분모 2, 3의 최소공배수 6으로 통분<br>${F(3,6)} + ${F(4,6)} = <span class="hl">${F(7,6)}</span><br><span class="star"></span>분자끼리·분모끼리 더한 ${F(3,5)}는 함정`},
   {type:"cmp",q:AB2("213 × 64","426 × 31"),ch:CMP2,ans:0,sol:`213 × 64 = 426 × 32 &gt; 426 × 31 → <span class="hl">A &gt; B</span>`},
   {type:"cmp",q:AB2("5,412 ÷ 601","9"),ch:CMP2,ans:0,sol:`601 × 9 = 5,409 &lt; 5,412 → A는 9보다 조금 큼 → <span class="hl">A &gt; B</span>`},
   {type:"cmp",q:AB2(F(13,20),F(2,3)),ch:CMP2,ans:1,sol:`엇갈려 곱하기: 13 × 3 = 39, 2 × 20 = 40 → 39 &lt; 40 → <span class="hl">A &lt; B</span>`},
@@ -128,9 +128,9 @@ const CLUB=`<div style="font-size:16px;color:var(--sub)">[표] 동아리별 회�
 const BOX3=`<span class="box">A♠B = A×B−A−B<br>A♣B = (A+B)÷2</span><br>`;
 PRACTICE.push(
   // 식의 값
-  {type:"calc",q:E2("−18 ÷ 3 − (−2)<sup>3</sup> = ( )"),ch:["−14","−2","2","14"],ans:2,sol:`나눗셈 먼저: −18 ÷ 3 = −6<br>(−2)<sup>3</sup> = −8 (홀수 번 → 음수)<br>−6 − (−8) = −6 + 8 = <span class="hl">2</span>`},
-  {type:"calc",q:E2(`${R(3,2)} × ${R(6,3)} = ( )`),ch:[R(6,6),R(2,18),R(3,18),R(2,36)],ans:1,sol:`앞 숫자끼리, √ 안끼리 곱하기: 2 × 3 = 6, ${R(3)} × ${R(6)} = ${R(18)}<br>${R(18)} = ${R(2,3)} → 6 × ${R(2,3)} = <span class="hl">${R(2,18)}</span>`},
-  {type:"calc",q:E2(`${R(5,4)} − ${R(20)} + ${R(45)} = ( )`),ch:[R(5,3),R(5,5),R(5,7),R(5,9)],ans:1,sol:`${R(20)} = ${R(5,2)}, ${R(45)} = ${R(5,3)} (안에서 4, 9를 빼내기)<br>${R(5,4)} − ${R(5,2)} + ${R(5,3)} = <span class="hl">${R(5,5)}</span>`},
+  {type:"calc",q:E2("48 ÷ (6 − 2) × 3 + 5 = ( )"),ch:["9","11","41","53"],ans:2,sol:`괄호 먼저: 6 − 2 = 4<br>앞에서부터 곱셈·나눗셈: 48 ÷ 4 = 12, 12 × 3 = 36<br>36 + 5 = <span class="hl">41</span><br><span class="star"></span>÷ 와 × 는 앞에서부터 차례로 (48 ÷ 12 = 4로 먼저 곱하면 함정)`},
+  {type:"calc",q:E2(`1.2 × ${F(5,6)} − ${F(1,2)} = ( )`),ch:["0.3","0.4","0.5","0.6"],ans:2,sol:`1.2 = ${F(6,5)} → ${F(6,5)} × ${F(5,6)} = 1 (대각선 약분)<br>1 − 0.5 = <span class="hl">0.5</span>`},
+  {type:"calc",q:E2(`${F(3,4)} ÷ 0.5 + ${F(1,4)} = ( )`),ch:["1",F(5,4),F(3,2),F(7,4)],ans:3,sol:`0.5 = ${F(1,2)} → ${F(3,4)} × 2 = ${F(3,2)} (나눗셈 먼저)<br>${F(3,2)} + ${F(1,4)} = ${F(6,4)} + ${F(1,4)} = <span class="hl">${F(7,4)}</span>`},
   // 대소 비교
   {type:"cmp",q:AB2("368 × 0.25","368 ÷ 4"),ch:CMP2,ans:2,sol:`× 0.25 = × ${F(1,4)} = ÷ 4 → 둘 다 92 → <span class="hl">A = B</span>`},
   {type:"cmp",q:AB2("4,836 ÷ 6","7 × 115"),ch:CMP2,ans:0,sol:`A = 806, B = 805 → <span class="hl">A &gt; B</span><br><span class="star"></span>B × 6 = 4,830 &lt; 4,836 으로 비교해도 됩니다`},
@@ -225,3 +225,8 @@ PRACTICE.push(
   {type:"data",q:`<div style="font-size:16px;color:var(--sub)">[표] 연도별 판매 현황</div>`+T([["구분","2022년","2023년","2024년"],["판매량(개)","120","150","( ㉡ )"],["개당 가격(원)","5,000","6,000","5,500"],["매출액(원)","600,000","( ㉠ )","1,100,000"]])+`<div style="font-size:15px;color:var(--sub)">※ 매출액 = 판매량 × 개당 가격</div>빈칸 ㉠, ㉡에 들어갈 값을 차례로 쓴 것은?`,ch:["900,000 / 200","900,000 / 220","750,000 / 200","750,000 / 220"],ans:0,sol:`㉠ 150 × 6,000 = 900,000<br>㉡ 1,100,000 ÷ 5,500 = 200 → <span class="hl">900,000 / 200</span>`},
   {type:"data",q:`<div style="font-size:16px;color:var(--sub)">[표] 학교급별 만족도 (5점 만점)</div>`+T([["구분","2021년","2022년","2023년","2024년"],["A학교","4.0","4.1","3.9","3.9"],["B학교","3.8","3.9","4.0","4.1"],["C학교","4.2","4.0","4.1","4.0"]])+"2021년 대비 2024년 만족도의 증감을 A, B, C 순서로 바르게 나타낸 것은?",ch:["감소, 증가, 감소","증가, 증가, 감소","감소, 감소, 증가","증가, 감소, 감소"],ans:0,sol:`A 4.0 → 3.9 감소, B 3.8 → 4.1 증가, C 4.2 → 4.0 감소 → <span class="hl">감소, 증가, 감소</span><br><span class="star"></span>중간 해는 보지 않고 처음과 끝만 비교`},
 );
+
+// 시간표(1~10일차) 진도 순서대로 탭 정렬
+const DAY_OF={calc:1,hal:2,cmp:2,sym:2,eq:3,ratio:3,price:3,avg:3,salt:4,speed:4,work:6,lcm:6,shape:6,clock:6,pattern:6,case:7,data:"8~9"};
+const TYPE_ORDER=["calc","hal","cmp","sym","eq","ratio","price","avg","salt","speed","work","lcm","shape","clock","pattern","case","data"];
+TYPES.sort((a,b)=>TYPE_ORDER.indexOf(a.id)-TYPE_ORDER.indexOf(b.id));

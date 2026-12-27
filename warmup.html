@@ -62,9 +62,8 @@ const gens=[
     return{q:`${a}/${b} + ${c}/${d}`,ans,ch:shuffle(ch)}},
   ()=>{const [r,lb]=pick([[0.25,"2할 5푼"],[0.36,"3할 6푼"],[0.125,"1할 2푼 5리"],[0.4,"4할"],[0.05,"5푼"],[0.245,"2할 4푼 5리"],[0.08,"8푼"]]);const y=RI(2,40)*200;const ans=+(y*r).toFixed(2);
     const ch=shuffle([ans,ans*10,ans/10,ans*100].map(v=>fmt(+v.toFixed(3))));return{q:`${y.toLocaleString("ko-KR")}의 ${lb}`,ans:fmt(ans),ch}},
-  ()=>{const a=RI(2,9),b=RI(2,9),c=RI(2,6);const ans=-a*b+c*c;const m=v=>String(v).replace("-","−");
-    const set=new Set([ans]);for(const v of [-a*b-c*c,a*b+c*c,ans+2,ans-2,ans+4])if(set.size<4)set.add(v);
-    return{q:`(−${a}) × ${b} + (−${c})<sup>2</sup>`,ans:m(ans),ch:shuffle([...set]).map(m)}},
+  ()=>{const b=RI(12,29),c=RI(3,9),a=RI(40,199),d=RI(10,39);const ans=a+b*c-d;const trap=(a+b)*c-d;
+    const set=new Set([ans,trap,ans+10,ans-10]);return{q:`${a} + ${b} × ${c} − ${d}`,ans:fmt(ans),ch:shuffle([...set]).map(fmt)}},
 ];
 const LIMIT=180;
 let probs=[],picks=[],t0=0,iv=null,graded=false;
