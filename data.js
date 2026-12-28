@@ -78,7 +78,8 @@ const PRACTICE=[
 
 // 문제집 구조에 맞춰 추가한 유형 (앞 19문항 대비)
 TYPES.unshift(
-  {id:"calc",name:"🧮 사칙연산 · 분수·소수",tip:`<span class="hl">곱셈·나눗셈 먼저, 덧셈·뺄셈은 나중</span> (괄호가 있으면 괄호부터)<br><span class="star"></span>약분: 분자·분모를 <span class="ul">최대공약수</span>로 나누기 ${F(84,126)} → ${F(2,3)}<br><span class="star"></span>통분: 분모를 <span class="ul">최소공배수</span>로 맞춘 뒤 분자끼리 더하기·빼기<br><span class="star"></span>분수 ÷ 분수 = 뒤의 분수를 뒤집어 곱하기 · 소수와 분수가 섞이면 한쪽으로 통일`},
+  {id:"calc",name:"🧮 사칙연산 · 두 자리 곱셈",tip:`<span class="hl">곱셈·나눗셈 먼저, 덧셈·뺄셈은 나중</span> (괄호가 있으면 괄호부터)<br><span class="star"></span>두 자리 곱셈: <span class="ul">앞앞 · 교차 · 뒤뒤</span> 23 × 47 → 8 | 26 | 21 → 1,081<br><span class="star"></span>90대끼리: 교차해서 빼고, 부족한 수끼리 곱하기 97 × 94 → 91 | 18<br><span class="star"></span>50 근처끼리: 2,500 + 차이의 합 × 50 + 차이의 곱 53 × 54 → 2,862`},
+  {id:"frac",name:"🍕 분수 · 소수 계산",tip:`<span class="star"></span>약분: 분자·분모를 <span class="ul">최대공약수</span>로 나누기 ${F(84,126)} → ${F(2,3)}<br><span class="star"></span>통분: 분모를 <span class="ul">최소공배수</span>로 · 분모가 서로소면 <span class="hl">나비 곱셈</span> ${F(2,3)} + ${F(3,5)} = ${F("10 + 9",15)}<br><span class="star"></span>분수 ÷ 분수 = 뒤의 분수를 뒤집어 곱하기<br><span class="star"></span>소수와 분수가 섞이면 한쪽으로 통일 · ${F(1,4)} = 0.25, ${F(3,4)} = 0.75, ${F(1,8)} = 0.125`},
   {id:"cmp",name:"⚖️ 대소 비교",tip:`<span class="hl">끝까지 계산하지 않습니다.</span><br><span class="star"></span>한쪽을 2배·반으로 바꿔 모양을 맞추기: 213×64 = 426×32<br><span class="star"></span>나눗셈은 B를 곱해서 비교: A÷601 vs 9 → 601×9와 비교<br><span class="star"></span>분수는 <span class="ul">엇갈려 곱하기</span>: ${F(13,20)} vs ${F(2,3)} → 13×3 vs 2×20`},
   {id:"sym",name:"🔣 기호 연산",tip:`<span class="hl">기호를 규칙대로 바꿔 쓰기만 하면 됩니다.</span><br><span class="star"></span>A 자리에 앞 숫자, B 자리에 뒤 숫자<br><span class="star"></span><span class="ul">괄호 안부터</span> 계산해서 숫자 하나로 만든 뒤 바깥 기호 적용`},
   {id:"hal",name:"📏 할·푼·리",tip:`<span class="hl">할 = 0.1 (10%) · 푼 = 0.01 (1%) · 리 = 0.001 (0.1%)</span><br><span class="star"></span>3할 6푼 5리 = 0.365 → 소수 셋째 자리까지 그대로 적기<br><span class="star"></span>단위 먼저: 1L = 1,000mL, 1km = 1,000m<br><span class="star"></span>성공률: 성공 ÷ 전체 → 0.45 = 4할 5푼`},
@@ -87,9 +88,9 @@ TYPES.splice(TYPES.findIndex(t=>t.id==="avg")+1,0,
   {id:"eq",name:"🐔 개수 맞히기 (연립)",tip:`<span class="hl">"모두 한쪽이라면?"</span> 으로 시작합니다.<br><span class="star"></span>닭·토끼 50마리, 다리 140개 → 모두 닭이면 100개, 40개 부족 → 토끼 한 마리당 +2 → 20마리<br><span class="star"></span>선지를 하나씩 대입해 보는 것도 빠른 방법`});
 
 PRACTICE.push(
-  {type:"calc",q:`${F(84,126)}을 기약분수로 나타내면?`,ch:[F(3,4),F(2,3),F(4,7),F(7,9)],ans:1,sol:`84와 126의 최대공약수 42로 나누기<br>84 ÷ 42 = 2, 126 ÷ 42 = 3 → <span class="hl">${F(2,3)}</span><br><span class="star"></span>한 번에 안 보이면 2, 3, 7로 여러 번 나눠도 됩니다`},
-  {type:"calc",q:E2(`0.25 + ${F(3,8)} = ( )`),ch:[F(1,2),F(5,8),F(3,4),F(7,8)],ans:1,sol:`0.25 = ${F(1,4)} = ${F(2,8)} (분모 8로 통분)<br>${F(2,8)} + ${F(3,8)} = <span class="hl">${F(5,8)}</span>`},
-  {type:"calc",q:E2(`${F(1,2)} + ${F(2,3)} = ( )`),ch:[F(3,5),F(5,6),F(7,6),F(4,3)],ans:2,sol:`분모 2, 3의 최소공배수 6으로 통분<br>${F(3,6)} + ${F(4,6)} = <span class="hl">${F(7,6)}</span><br><span class="star"></span>분자끼리·분모끼리 더한 ${F(3,5)}는 함정`},
+  {type:"frac",q:`${F(84,126)}을 기약분수로 나타내면?`,ch:[F(3,4),F(2,3),F(4,7),F(7,9)],ans:1,sol:`84와 126의 최대공약수 42로 나누기<br>84 ÷ 42 = 2, 126 ÷ 42 = 3 → <span class="hl">${F(2,3)}</span><br><span class="star"></span>한 번에 안 보이면 2, 3, 7로 여러 번 나눠도 됩니다`},
+  {type:"frac",q:E2(`0.25 + ${F(3,8)} = ( )`),ch:[F(1,2),F(5,8),F(3,4),F(7,8)],ans:1,sol:`0.25 = ${F(1,4)} = ${F(2,8)} (분모 8로 통분)<br>${F(2,8)} + ${F(3,8)} = <span class="hl">${F(5,8)}</span>`},
+  {type:"frac",q:E2(`${F(1,2)} + ${F(2,3)} = ( )`),ch:[F(3,5),F(5,6),F(7,6),F(4,3)],ans:2,sol:`분모 2, 3의 최소공배수 6으로 통분<br>${F(3,6)} + ${F(4,6)} = <span class="hl">${F(7,6)}</span><br><span class="star"></span>분자끼리·분모끼리 더한 ${F(3,5)}는 함정`},
   {type:"cmp",q:AB2("213 × 64","426 × 31"),ch:CMP2,ans:0,sol:`213 × 64 = 426 × 32 &gt; 426 × 31 → <span class="hl">A &gt; B</span>`},
   {type:"cmp",q:AB2("5,412 ÷ 601","9"),ch:CMP2,ans:0,sol:`601 × 9 = 5,409 &lt; 5,412 → A는 9보다 조금 큼 → <span class="hl">A &gt; B</span>`},
   {type:"cmp",q:AB2(F(13,20),F(2,3)),ch:CMP2,ans:1,sol:`엇갈려 곱하기: 13 × 3 = 39, 2 × 20 = 40 → 39 &lt; 40 → <span class="hl">A &lt; B</span>`},
@@ -129,8 +130,14 @@ const BOX3=`<span class="box">A♠B = A×B−A−B<br>A♣B = (A+B)÷2</span><br
 PRACTICE.push(
   // 식의 값
   {type:"calc",q:E2("48 ÷ (6 − 2) × 3 + 5 = ( )"),ch:["9","11","41","53"],ans:2,sol:`괄호 먼저: 6 − 2 = 4<br>앞에서부터 곱셈·나눗셈: 48 ÷ 4 = 12, 12 × 3 = 36<br>36 + 5 = <span class="hl">41</span><br><span class="star"></span>÷ 와 × 는 앞에서부터 차례로 (48 ÷ 12 = 4로 먼저 곱하면 함정)`},
-  {type:"calc",q:E2(`1.2 × ${F(5,6)} − ${F(1,2)} = ( )`),ch:["0.3","0.4","0.5","0.6"],ans:2,sol:`1.2 = ${F(6,5)} → ${F(6,5)} × ${F(5,6)} = 1 (대각선 약분)<br>1 − 0.5 = <span class="hl">0.5</span>`},
-  {type:"calc",q:E2(`${F(3,4)} ÷ 0.5 + ${F(1,4)} = ( )`),ch:["1",F(5,4),F(3,2),F(7,4)],ans:3,sol:`0.5 = ${F(1,2)} → ${F(3,4)} × 2 = ${F(3,2)} (나눗셈 먼저)<br>${F(3,2)} + ${F(1,4)} = ${F(6,4)} + ${F(1,4)} = <span class="hl">${F(7,4)}</span>`},
+  {type:"calc",q:E2("23 × 47 = ( )"),ch:["1,061","1,071","1,081","1,181"],ans:2,sol:`앞앞 2 × 4 = 8 → 800<br>교차 2 × 7 + 3 × 4 = 26 → 260<br>뒤뒤 3 × 7 = 21<br>800 + 260 + 21 = <span class="hl">1,081</span><br><span class="star"></span>앞앞 · 교차 · 뒤뒤 (익숙해지면 뒤뒤부터 자리올림)`},
+  {type:"calc",q:E2("97 × 94 = ( )"),ch:["9,108","9,118","9,128","9,218"],ans:1,sol:`100까지 부족한 수: 3, 6<br>앞부분: 97 − 6 = 91 (교차해서 빼기)<br>뒷부분: 3 × 6 = 18<br>→ <span class="hl">9,118</span><br><span class="star"></span>뒷부분은 두 자리로: 98 × 96 → 94 | 08 = 9,408`},
+  {type:"calc",q:E2("53 × 54 = ( )"),ch:["2,752","2,812","2,852","2,862"],ans:3,sol:`50과의 차이: +3, +4<br>2,500 + (3 + 4) × 50 + 3 × 4 = 2,500 + 350 + 12 = <span class="hl">2,862</span><br><span class="star"></span>2,500에 차이의 합 × 50, 차이의 곱을 더한다`},
+  {type:"calc",q:E2("47 × 48 = ( )"),ch:["2,256","2,266","2,356","2,456"],ans:0,sol:`50과의 차이: −3, −2<br>2,500 − 250 + 6 = <span class="hl">2,256</span><br><span class="star"></span>50보다 작으면 차이가 − (부호만 주의)`},
+  {type:"calc",q:E2("715 − 18 × 32 + 64 ÷ 8 = ( )"),ch:["137","147","157","22,312"],ans:1,sol:`곱셈·나눗셈 먼저: 18 × 32 = 576, 64 ÷ 8 = 8<br>715 − 576 + 8 = <span class="hl">147</span><br><span class="star"></span>앞에서부터 (715 − 18) × 32로 하면 함정 선지 22,312`},
+  {type:"frac",q:E2(`0.6 × 2.5 + ${F(3,4)} = ( )`),ch:["2.15","2.25","2.35","2.5"],ans:1,sol:`곱셈 먼저: 0.6 × 2.5 = 1.5<br>${F(3,4)} = 0.75 (외워 두기)<br>1.5 + 0.75 = <span class="hl">2.25</span>`},
+  {type:"frac",q:E2(`1.2 × ${F(5,6)} − ${F(1,2)} = ( )`),ch:["0.3","0.4","0.5","0.6"],ans:2,sol:`1.2 = ${F(6,5)} → ${F(6,5)} × ${F(5,6)} = 1 (대각선 약분)<br>1 − 0.5 = <span class="hl">0.5</span>`},
+  {type:"frac",q:E2(`${F(3,4)} ÷ 0.5 + ${F(1,4)} = ( )`),ch:["1",F(5,4),F(3,2),F(7,4)],ans:3,sol:`0.5 = ${F(1,2)} → ${F(3,4)} × 2 = ${F(3,2)} (나눗셈 먼저)<br>${F(3,2)} + ${F(1,4)} = ${F(6,4)} + ${F(1,4)} = <span class="hl">${F(7,4)}</span>`},
   // 대소 비교
   {type:"cmp",q:AB2("368 × 0.25","368 ÷ 4"),ch:CMP2,ans:2,sol:`× 0.25 = × ${F(1,4)} = ÷ 4 → 둘 다 92 → <span class="hl">A = B</span>`},
   {type:"cmp",q:AB2("4,836 ÷ 6","7 × 115"),ch:CMP2,ans:0,sol:`A = 806, B = 805 → <span class="hl">A &gt; B</span><br><span class="star"></span>B × 6 = 4,830 &lt; 4,836 으로 비교해도 됩니다`},
@@ -227,6 +234,6 @@ PRACTICE.push(
 );
 
 // 시간표(1~10일차) 진도 순서대로 탭 정렬
-const DAY_OF={calc:1,hal:2,cmp:2,sym:2,eq:3,ratio:3,price:3,avg:3,salt:4,speed:4,work:6,lcm:6,shape:6,clock:6,pattern:6,case:7,data:"8~9"};
-const TYPE_ORDER=["calc","hal","cmp","sym","eq","ratio","price","avg","salt","speed","work","lcm","shape","clock","pattern","case","data"];
+const DAY_OF={calc:1,frac:1,hal:2,cmp:2,sym:2,eq:3,ratio:3,price:3,avg:3,salt:4,speed:4,work:6,lcm:6,shape:6,clock:6,pattern:6,case:7,data:"8~9"};
+const TYPE_ORDER=["calc","frac","hal","cmp","sym","eq","ratio","price","avg","salt","speed","work","lcm","shape","clock","pattern","case","data"];
 TYPES.sort((a,b)=>TYPE_ORDER.indexOf(a.id)-TYPE_ORDER.indexOf(b.id));

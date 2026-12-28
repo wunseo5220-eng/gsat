@@ -66,6 +66,23 @@ const GEN = (() => {
       return out(E(`${n} × ${m} − ${s}`), numCh(v, [n * base - s, v + 100, v - dd * n * 2, v + 10], c, 10),
         `${m} = ${base} ${dd > 0 ? "+" : "−"} ${Math.abs(dd)} 로 쪼개기<br>${n} × ${base} = ${c(n * base)}, ${n} × ${Math.abs(dd)} = ${c(n * Math.abs(dd))} → ${n} × ${m} = ${c(n * m)}<br>${c(n * m)} − ${s} = ${hl(c(v))}`);
     },
+    () => { // 두 자리 곱셈: 앞앞·교차·뒤뒤
+      const x = ri(21, 89), y = ri(21, 89), v = x * y, a1 = Math.floor(x / 10), b1 = x % 10, a2 = Math.floor(y / 10), b2 = y % 10;
+      return out(E(`${x} × ${y}`), numCh(v, [v + 10, v - 10, v + 100, v - 100], c, 10),
+        `앞앞 ${a1} × ${a2} = ${a1 * a2} → ${c(a1 * a2 * 100)}<br>교차 ${a1} × ${b2} + ${b1} × ${a2} = ${a1 * b2 + b1 * a2} → ${c((a1 * b2 + b1 * a2) * 10)}<br>뒤뒤 ${b1} × ${b2} = ${b1 * b2}<br>합 = ${hl(c(v))}<br>${st}앞앞 · 교차 · 뒤뒤`);
+    },
+    () => { // 100에 가까운 수 (90~99)
+      const x = ri(90, 99), y = ri(90, 99), dx = 100 - x, dy = 100 - y, v = x * y, back = String(dx * dy).padStart(2, "0");
+      return out(E(`${x} × ${y}`), numCh(v, [v + 100, v - 100, v + 10, v - 10], c, 10),
+        `100까지 부족한 수: ${dx}, ${dy}<br>앞부분: ${x} − ${dy} = ${x - dy}<br>뒷부분: ${dx} × ${dy} = ${back} (두 자리로)<br>→ ${hl(c(v))}<br>${st}교차해서 빼고, 부족한 수끼리 곱한다`);
+    },
+    () => { // 50에 가까운 수 (45~55)
+      const x = ri(45, 55), y = ri(45, 55), dx = x - 50, dy = y - 50, v = x * y, sg = n => n < 0 ? `− ${c(-n)}` : `+ ${c(n)}`;
+      return out(E(`${x} × ${y}`), numCh(v, [v + 100, v - 100, v + 50, v - 50], c, 10),
+        `50과의 차이: ${dx > 0 ? "+" : ""}${dx}, ${dy > 0 ? "+" : ""}${dy}<br>2,500 ${sg((dx + dy) * 50)} ${sg(dx * dy)} = ${hl(c(v))}<br>${st}2,500에 차이의 합 × 50, 차이의 곱을 더한다`);
+    },
+  ];
+  const frac = [
     () => { // 소수 덧셈·곱셈 섞기
       const a = ri(12, 89) / 10, k = ri(3, 9), b = ri(11, 99) / 10;
       const v = r6(a * k + b);
@@ -474,7 +491,7 @@ const GEN = (() => {
         numCh(v, [v + d, v - d, d * k], x => c(x) + "개", d), `1대 늘 때마다 ${d}개 증가 → ${st0} + ${d} × (${k} − 1) = ${hl(v + "개")}`); },
   ];
 
-  const ALL = { calc, cmp, sym, hal, salt, price, ratio, speed, work, lcm: lcmG, clock, shape, pattern, case: cas, avg, eq, data };
+  const ALL = { calc, frac, cmp, sym, hal, salt, price, ratio, speed, work, lcm: lcmG, clock, shape, pattern, case: cas, avg, eq, data };
   return {
     has: id => !!ALL[id],
     make(id, n = 5) { // 한 묶음 안에서 문제 모양이 겹치지 않게 돌려 가며 뽑는다
