@@ -432,6 +432,80 @@ const GEN = (() => {
     const all = shuffle([st1, st2, st3, st4]);
     return { q: tbl + "다음 설명 중 옳지 <b>않은</b> 것은?", ch: all.map(s => s[0]), ans: all.findIndex(s => !s[1]),
       sol: `${names[i1]} 증가량 ${neg(d1)}, ${names[i2]} 증가량 ${neg(d2)} → "${st2[0]}" ${hl("✘")}<br>나머지: 전체 ${c(s1)} → ${c(s2)}, 2025년 최대 ${names[y2.indexOf(Math.max(...y2))]} (${c(Math.max(...y2))}개) ✔<br>${st}쉬운 선지부터 지우고, 계산은 마지막에` };
+  },
+  () => { // 기출형 ① 〈보기〉 ㄱ·ㄴ·ㄷ 옳은 것 모두
+    const it = ["A", "B", "C", "D", "E"], Y = ["2022년", "2023년", "2024년"];
+    const v = it.map(() => { const a = ri(20, 90) * 10; const b = a + ri(-8, 15) * 10; const d = b + ri(-8, 15) * 10; return [a, Math.max(60, b), Math.max(60, d)]; });
+    const tot = [0, 1, 2].map(j => v.reduce((x, r) => x + r[j], 0));
+    const pct = x => +(x * 100).toFixed(1);
+    const pool = [];
+    const upAll = v.filter(r => r[1] > r[0] && r[2] > r[1]).length;
+    const kk = pick([upAll, upAll + 1, Math.max(0, upAll - 1)]);
+    pool.push([`2022~2024년 동안 매년 증가한 항목은 ${kk}개이다.`, kk === upAll, `매년 증가: ${it.filter((n, i) => v[i][1] > v[i][0] && v[i][2] > v[i][1]).join(", ") || "없음"} → ${upAll}개`]);
+    const i1 = ri(0, 4), g = (v[i1][2] - v[i1][1]) / v[i1][1] * 100, th = Math.floor(g / 5) * 5 + pick([0, 5]);
+    pool.push([`2024년 ${it[i1]}의 전년 대비 증가율은 ${th}% 이상이다.`, g >= th, `${it[i1]}: (${c(v[i1][2])} − ${c(v[i1][1])}) ÷ ${c(v[i1][1])} ≒ ${pct(g / 100)}%`]);
+    const i2 = ri(0, 4), s0 = v[i2][0] / tot[0], s2 = v[i2][2] / tot[2];
+    if (Math.abs(s0 - s2) < 0.002) return data[1]();
+    pool.push([`전체에서 ${it[i2]}가 차지하는 비중은 2022년보다 2024년이 높다.`, s2 > s0, `${it[i2]} 비중: ${pct(s0)}% → ${pct(s2)}%`]);
+    const inc = v.map(r => r[2] - r[1]), mx = Math.max(...inc); if (inc.filter(x => x === mx).length > 1) return data[1]();
+    const i3 = pick([inc.indexOf(mx), ri(0, 4)]);
+    pool.push([`2023년 대비 2024년 증가량이 가장 큰 항목은 ${it[i3]}이다.`, inc[i3] === mx, `증가량 최대: ${it[inc.indexOf(mx)]} (${neg(mx)})`]);
+    const S3 = shuffle(pool).slice(0, 3), L = ["ㄱ", "ㄴ", "ㄷ"], tr = L.filter((l, i) => S3[i][1]);
+    if (!tr.length) return data[1]();
+    const ansS = tr.join(", "), all = ["ㄱ", "ㄴ", "ㄷ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"];
+    const opts = [ansS, ...shuffle(all.filter(x => x !== ansS)).slice(0, 3)].sort((a, b) => all.indexOf(a) - all.indexOf(b));
+    const tbl = `<div style="font-size:16px;color:var(--sub)">[표] 항목별 실적 (단위: 건)</div>` + T([["구분", ...Y], ...it.map((n, i) => [n, ...v[i].map(c)]), ["합계", ...tot.map(c)]]);
+    return { q: tbl + "위 자료에 대한 설명으로 〈보기〉에서 옳은 것을 모두 고르면?<br>" + S3.map((x, i) => `${L[i]}. ${x[0]}`).join("<br>"), ch: opts, ans: opts.indexOf(ansS),
+      sol: S3.map((x, i) => `${L[i]} ${x[2]} → ${x[1] ? "○" : "×"}`).join("<br>") + `<br>→ ${hl(ansS)}<br>${st}확실히 틀린 보기부터 찾아 선지를 지웁니다.` };
+  },
+  () => { // 기출형 ② 빈칸 채우기 합
+    const it = ["산업", "수송", "가정", "공공"], Y = ["2022년", "2023년", "2024년"];
+    const v = it.map(() => { const a = ri(30, 160) + ri(0, 9) / 10; return [a, a + ri(-20, 60) / 10, a + ri(0, 90) / 10].map(x => Math.round(x * 10) / 10); });
+    const tot = [0, 1, 2].map(j => Math.round(v.reduce((x, r) => x + r[j], 0) * 10) / 10);
+    const b1 = ri(0, 3), b2 = (b1 + ri(1, 3)) % 4;
+    const blanks = [["계", 0, tot[0]], [it[b1], 1, v[b1][1]], [it[b2], 2, v[b2][2]]];
+    const sum = Math.round((tot[0] + v[b1][1] + v[b2][2]) * 10) / 10;
+    const f = x => x.toFixed(1), cell = (i, j) => (j === 1 && i === b1) || (j === 2 && i === b2) ? "(　)" : f(v[i][j]);
+    const tbl = `<div style="font-size:16px;color:var(--sub)">[표] 부문별 에너지 소비량 (단위: 백만 TOE)</div>` + T([["구분", ...Y], ["계", "(　)", f(tot[1]), f(tot[2])], ...it.map((n, i) => [n, cell(i, 0), cell(i, 1), cell(i, 2)])]);
+    const o = numCh(sum, [sum + 1, sum - 1, sum + 2], x => x.toFixed(1), 1);
+    const others = (j, skip) => it.map((n, i) => i === skip ? null : f(v[i][j])).filter(Boolean).join(" − ");
+    return { q: tbl + "빈칸에 들어갈 숫자를 모두 더하면 얼마인가?", ch: o.ch, ans: o.ans,
+      sol: `2022년 계 = ${it.map((n, i) => f(v[i][0])).join(" + ")} = ${f(tot[0])}<br>2023년 ${it[b1]} = ${f(tot[1])} − ${others(1, b1)} = ${f(v[b1][1])}<br>2024년 ${it[b2]} = ${f(tot[2])} − ${others(2, b2)} = ${f(v[b2][2])}<br>합 = ${hl(sum.toFixed(1))}<br>${st}계 = 부문의 합 · 빠진 부문 = 계 − 나머지` };
+  },
+  () => { // 기출형 ③ 비중으로 전체를 거꾸로 구하기
+    const it = ["석탄", "원자력", "가스", "신재생"];
+    let p1, p2; do { p1 = [ri(28, 40), ri(22, 32), ri(18, 28)]; p1.push(100 - p1.reduce((a, b) => a + b)); p2 = [p1[0] - ri(1, 4), p1[1] + ri(-1, 2), p1[2] + ri(-2, 1)]; p2.push(100 - p2.reduce((a, b) => a + b)); } while (p1[3] < 5 || p2[3] <= p1[3]);
+    const T23 = ri(4, 8) * 100, gi = pick([5, 10, 15, 20]), T24 = T23 * (100 + gi) / 100, k = ri(0, 2), a = T23 * p1[k] / 100;
+    const v = +(T24 * p2[3] / 100).toFixed(1), trap = +(T23 * p2[3] / 100).toFixed(1);
+    const tbl = `<div style="font-size:16px;color:var(--sub)">[표] 에너지원별 발전량 비중 (단위: %)</div>` + T([["구분", ...it], ["2023년", ...p1], ["2024년", ...p2]]);
+    const o = numCh(v, [trap, +(T24 * p1[3] / 100).toFixed(1), +(v + T24 / 100).toFixed(1)], x => "약 " + x.toFixed(1) + "TWh", +(T24 / 100).toFixed(1));
+    return { q: tbl + `2023년 ${it[k]} 발전량은 ${c(a)}TWh였고, 2024년 전체 발전량은 전년보다 ${gi}% 늘었다. 2024년 신재생 발전량은?`, ch: o.ch, ans: o.ans,
+      sol: `2023년 전체 = ${c(a)} ÷ ${p1[k] / 100} = ${c(T23)}TWh<br>2024년 전체 = ${c(T23)} × ${(100 + gi) / 100} = ${c(T24)}TWh<br>신재생 = ${c(T24)} × ${p2[3] / 100} = ${hl("약 " + v.toFixed(1) + "TWh")}<br>${st}2023년 전체에 2024년 비중을 곱하면 함정(약 ${trap.toFixed(1)})` };
+  },
+  () => { // 기출형 ④ 증감 추이가 같은 항목 짝
+    const it = ["개인사업체", "회사법인", "비영리법인", "비법인단체", "지방자치단체"], M = ["2월", "4월", "6월", "8월", "10월", "12월"];
+    const pat = () => Array.from({ length: 5 }, () => Math.random() < 0.65);
+    const key = x => x.map(b => b ? 1 : 0).join("");
+    let ps; do { ps = it.map(pat); const p = ri(0, 3), q = ri(p + 1, 4); ps[q] = ps[p].slice(); ps.pair = [p, q]; } while (new Set(ps.map(key)).size !== 4);
+    const [p, q] = ps.pair;
+    const vals = ps.map(pt => { let x = ri(30, 900) * 10; const r = [x]; for (const u of pt) { x += (u ? 1 : -1) * ri(2, 40) * 10; r.push(x); } return r; });
+    const pairs = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) pairs.push([i, j]);
+    const lab = ([i, j]) => `${it[i]}, ${it[j]}`, ansS = lab([p, q]);
+    const opts = shuffle([ansS, ...shuffle(pairs.filter(x => !(x[0] === p && x[1] === q))).slice(0, 3).map(lab)]);
+    const arrow = pt => pt.map(u => u ? "↑" : "↓").join(" ");
+    const tbl = `<div style="font-size:16px;color:var(--sub)">[표] 단체별 피보험자 수 (단위: 명)</div>` + T([["구분", ...M], ...it.map((n, i) => [n, ...vals[i].map(c)])]);
+    return { q: tbl + "조사 시기별 증감 추이가 동일한 단체끼리 짝지은 것은?", ch: opts, ans: opts.indexOf(ansS),
+      sol: it.map((n, i) => `${n}: ${arrow(ps[i])}`).join("<br>") + `<br>→ ${hl(ansS)}<br>${st}숫자 대신 ↑↓만 적어서 비교합니다.` };
+  },
+  () => { // 기출형 ⑤ 1개당 인구 순서
+    const it = ["독일", "일본", "캐나다", "프랑스", "미국"];
+    let pop, n, r; do { pop = [8300, 12500, 3800, 6500, 33000].map(x => Math.round(x * (0.9 + Math.random() * 0.2) / 10) * 10); n = it.map(() => ri(12, 70) * 100); r = pop.map((x, i) => x / n[i]); } while ([...r].sort((a, b) => a - b).some((x, i, A) => i && x / A[i - 1] < 1.08));
+    const ord = it.map((x, i) => i).sort((a, b) => r[b] - r[a]), lab = o => o.map(i => it[i]).join(" > ");
+    const sw = k => { const o = ord.slice(); [o[k], o[k + 1]] = [o[k + 1], o[k]]; return lab(o); };
+    const ansS = lab(ord), opts = shuffle([ansS, sw(0), sw(1), sw(3)]);
+    const tbl = `<div style="font-size:16px;color:var(--sub)">[표] 국가별 인구수와 박물관 수</div>` + T([["구분", "인구수(만 명)", "박물관 수(관)"], ...it.map((x, i) => [x, c(pop[i]), c(n[i])])]);
+    return { q: tbl + "박물관 1관당 인구수가 많은 순서대로 나열한 것은?", ch: opts, ans: opts.indexOf(ansS),
+      sol: it.map((x, i) => `${x}: ${c(pop[i])} ÷ ${c(n[i])} ≒ ${(r[i]).toFixed(2)}만 명`).join("<br>") + `<br>→ ${hl(ansS)}<br>${st}선지끼리 다른 자리만 비교하면 계산이 줄어듭니다.` };
   }];
 
   // ───────── 시계 · 날짜 ─────────
