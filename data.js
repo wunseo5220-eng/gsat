@@ -6,7 +6,7 @@ const AB2=(a,b)=>`<span class="box">A : ${a}<br>B : ${b}</span>`;
 const CMP2=["A &gt; B","A &lt; B","A = B","알 수 없음"];
 
 const TYPES=[
-  {id:"salt",name:"🧂 농도",tip:`<span class="hl">소금 = 소금물 × 농도</span> 이 한 줄만 기억합니다.<br><span class="star"></span>물을 넣거나 증발시켜도 <span class="ul">소금 양은 그대로</span>입니다.<br><span class="star"></span>섞는 문제는 소금물 · 농도 · 소금 3칸 표로 풉니다.`},
+  {id:"salt",name:"🧂 농도",tip:`<span class="hl">소금 = 소금물 × 농도</span> 이 한 줄만 기억합니다.<br><span class="star"></span>물을 넣거나 증발시켜도 <span class="ul">소금 양은 그대로</span>입니다.<br><span class="star"></span>섞는 문제는 소금물 · 농도 · 소금 3칸 표로 풉니다.<br><span class="star"></span>빠른 길 · <span class="hl">십자법</span>: 섞은 농도에서 양쪽까지의 거리를 구해 비율을 뒤집으면 양의 비율 (10%와 30% → 15%: 거리 5 : 15 → 양 3 : 1)`},
   {id:"price",name:"🏷️ 원가 · 할인",tip:`<span class="hl">정가 = 원가 × (1 + 이익률)</span>, <span class="hl">판매가 = 정가 × (1 − 할인율)</span><br><span class="star"></span>20% 이익 → ×1.2, 20% 할인 → ×0.8 처럼 <span class="ul">곱하기 한 번</span>으로 바꿉니다.`},
   {id:"speed",name:"🚗 거리 · 속력 · 시간",tip:`<span class="hl">거리 = 속력 × 시간</span> (거 · 속 · 시 3칸 표)<br><span class="star"></span>단위부터 맞춥니다: 분 ↔ 시간, m ↔ km<br><span class="star"></span>마주 보고 걸으면 속력을 <span class="ul">더하고</span>, 기차 통과는 <span class="ul">기차 길이도 더합니다</span>.`},
   {id:"work",name:"🛠️ 일의 양",tip:`<span class="hl">전체 일 = 1</span> 로 둡니다.<br><span class="star"></span>6일 걸리면 하루에 1/6, 12일 걸리면 하루에 1/12<br><span class="star"></span>함께 하면 하루 일한 양을 <span class="ul">더합니다</span>.`},
@@ -85,7 +85,7 @@ TYPES.unshift(
   {id:"hal",name:"📏 할·푼·리",tip:`<span class="hl">할 = 0.1 (10%) · 푼 = 0.01 (1%) · 리 = 0.001 (0.1%)</span><br><span class="star"></span>3할 6푼 5리 = 0.365 → 소수 셋째 자리까지 그대로 적기<br><span class="star"></span>단위 먼저: 1L = 1,000mL, 1km = 1,000m<br><span class="star"></span>성공률: 성공 ÷ 전체 → 0.45 = 4할 5푼`},
 );
 TYPES.splice(TYPES.findIndex(t=>t.id==="avg")+1,0,
-  {id:"eq",name:"🐔 개수 맞히기 (연립)",tip:`<span class="hl">"모두 한쪽이라면?"</span> 으로 시작합니다.<br><span class="star"></span>닭·토끼 50마리, 다리 140개 → 모두 닭이면 100개, 40개 부족 → 토끼 한 마리당 +2 → 20마리<br><span class="star"></span>선지를 하나씩 대입해 보는 것도 빠른 방법`});
+  {id:"eq",name:"🐔 개수 맞히기 (연립)",tip:`<span class="hl">"모두 한쪽이라면?"</span> 으로 시작합니다.<br><span class="star"></span>닭·토끼 50마리, 다리 140개 → 모두 닭이면 100개, 40개 부족 → 토끼 한 마리당 +2 → 20마리<br><span class="star"></span>선지를 하나씩 대입해 보는 것도 빠른 방법<br><span class="star"></span>남녀 증감은 <span class="hl">십자법</span>: 전체 증가율에서 남·여 증가율까지의 거리를 구해 뒤집으면 인원 비율 (600명, 남 +10%, 여 −5%, +15명 → 2.5% → 거리 7.5 : 7.5 → 1 : 1)`});
 
 PRACTICE.push(
   {type:"frac",q:`${F(84,126)}을 기약분수로 나타내면?`,ch:[F(3,4),F(2,3),F(4,7),F(7,9)],ans:1,sol:`84와 126의 최대공약수 42로 나누기<br>84 ÷ 42 = 2, 126 ÷ 42 = 3 → <span class="hl">${F(2,3)}</span><br><span class="star"></span>한 번에 안 보이면 2, 3, 7로 여러 번 나눠도 됩니다`},

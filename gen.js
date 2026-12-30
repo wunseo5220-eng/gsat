@@ -217,6 +217,12 @@ const GEN = (() => {
 
   // ───────── 농도 ─────────
   const salt = [
+    () => { // 섞어서 만들기 (양 구하기) · 연립 / 십자법
+      let a, b, t, T, x; do { a = pick([3, 4, 5, 6, 8]); b = pick([10, 12, 15, 20]); t = ri(a + 1, b - 1); T = ri(3, 12) * 100; x = T * (b - t) / (b - a); } while (!Number.isInteger(x) || x % 10 || t - a === b - t);
+      const da = t - a, db = b - t, g = gcd(da, db);
+      return out(`${a}% 소금물과 ${b}% 소금물을 섞어 ${t}% 소금물 ${c(T)}g을 만들었다. ${a}% 소금물은 몇 g 섞었는가?`, numCh(x, [T - x, x + 50, x - 50, x + 100], v => c(v) + "g", 50),
+        `연립: ${a / 100}x + ${b / 100}(${c(T)} − x) = ${c(T * t / 100)} → x = ${hl(c(x) + "g")}<br>${st}십자법: ${t}%까지 거리 ${a}% → ${da}, ${b}% → ${db} → 양은 뒤집어 ${db / g} : ${da / g} → ${c(T)} × ${db / g}/${(da + db) / g} = ${c(x)}g<br>${st}${c(T - x)}g은 ${b}% 소금물의 양 (함정)`);
+    },
     () => { let a, b, x, y, v; do { a = pick([5, 6, 8, 10, 12, 15, 20]); b = pick([4, 5, 6, 8, 10, 12]); x = ri(1, 6) * 100; y = ri(1, 6) * 100; v = (a * x + b * y) / (x + y); } while (a === b || !Number.isInteger(v * 10));
       return out(`${a}% 소금물 ${x}g과 ${b}% 소금물 ${y}g을 섞으면 몇 %의 소금물이 되는가?`, numCh(v, [(a + b) / 2, v + 1, v - 1, v + 0.5], x => c(x) + "%", 1),
         T([["", "소금물", "농도", "소금"], ["A", x + "g", a + "%", c(a * x / 100) + "g"], ["B", y + "g", b + "%", c(b * y / 100) + "g"], ["합", "*" + (x + y) + "g", "?", "*" + c((a * x + b * y) / 100) + "g"]]) +
@@ -389,6 +395,15 @@ const GEN = (() => {
 
   // ───────── 개수 맞히기 (연립) ─────────
   const eq = [
+    () => { // 작년 대비 증감 (남녀) · 연립 / 십자법
+      let tot, k, gm, gf, m, f, d, r; do { tot = pick([400, 500, 600, 800, 1000]); k = ri(1, 4); gm = pick([5, 10, 15, 20]); gf = pick([-10, -5, 5]); m = tot * k / 5; f = tot - m; d = (m * gm + f * gf) / 100; r = d / tot * 100; } while (gf >= gm || !Number.isInteger(d) || d === 0 || !Number.isInteger(r * 10));
+      const askM = Math.random() < .5, v = askM ? m * (100 + gm) / 100 : f * (100 + gf) / 100, trap = askM ? m : f;
+      if (!Number.isInteger(v)) return eq[0]();
+      const dm = +(gm - r).toFixed(1), df = +(r - gf).toFixed(1), sg = x => (x > 0 ? "+" : "") + x;
+      const word = d > 0 ? `${d}명 늘었다` : `${-d}명 줄었다`;
+      return out(`작년 직원은 ${c(tot)}명이었다. 올해 남자 직원은 ${gm}% 늘고, 여자 직원은 ${Math.abs(gf)}% ${gf < 0 ? "줄어" : "늘어"} 전체가 ${word}. 올해 ${askM ? "남자" : "여자"} 직원은 몇 명인가?`, numCh(v, [trap, askM ? f : m, v + 10, v - 10], x => c(x) + "명", 10),
+        `연립: 작년 남자 x → ${gm / 100}x ${gf < 0 ? "−" : "+"} ${Math.abs(gf) / 100}(${c(tot)} − x) = ${neg(d)} → x = ${c(m)}<br>${st}십자법: 전체 ${neg(d)} ÷ ${c(tot)} = ${r}% → 거리 남 ${dm}, 여 ${df} → 인원은 뒤집어 남 : 여 = ${df} : ${dm} → 남 ${c(m)}명, 여 ${c(f)}명<br>올해 ${askM ? "남자" : "여자"}: ${c(trap)} × ${(100 + (askM ? gm : gf)) / 100} = ${hl(c(v) + "명")}<br>${st}${c(trap)}명은 작년 인원 (함정)`);
+    },
     () => { const [n1, n2, l1, l2] = pick([["닭", "토끼", 2, 4], ["오리", "소", 2, 4], ["자전거", "세발자전거", 2, 3]]), tot = ri(12, 60), y = ri(2, tot - 2), legs = l1 * (tot - y) + l2 * y;
       return out(`${jo(n1, "와과")} ${jo(n2, "가이")} 모두 ${tot}${n1 === "자전거" ? "대" : "마리"} 있고, ${n1 === "자전거" ? "바퀴" : "다리"} 수의 합이 ${legs}개이다. ${jo(n2, "는은")} 몇 ${n1 === "자전거" ? "대" : "마리"}인가?`, numCh(y, [tot - y, y + 2, y - 2, y + 4], v => c(v) + (n1 === "자전거" ? "대" : "마리"), 1),
         `모두 ${n1}${bat(n1) ? "이라면" : "라면"} ${l1} × ${tot} = ${l1 * tot}개 → ${legs - l1 * tot}개 부족<br>${n2} 하나마다 ${l2 - l1}개씩 더 → ${legs - l1 * tot} ÷ ${l2 - l1} = ${hl(y)}<br>${st}선지 대입도 빠릅니다`);
