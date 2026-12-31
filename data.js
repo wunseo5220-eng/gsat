@@ -6,7 +6,7 @@ const AB2=(a,b)=>`<span class="box">A : ${a}<br>B : ${b}</span>`;
 const CMP2=["A &gt; B","A &lt; B","A = B","알 수 없음"];
 
 const TYPES=[
-  {id:"salt",name:"🧂 농도",tip:`<span class="hl">소금 = 소금물 × 농도</span> 이 한 줄만 기억합니다.<br><span class="star"></span>물을 넣거나 증발시켜도 <span class="ul">소금 양은 그대로</span>입니다.<br><span class="star"></span>섞는 문제는 소금물 · 농도 · 소금 3칸 표로 풉니다.<br><span class="star"></span>빠른 길 · <span class="hl">시소법</span>: 섞은 농도에서 양쪽까지의 거리를 구해 비율을 뒤집으면 양의 비율 (10%와 30% → 15%: 거리 5 : 15 → 양 3 : 1)`},
+  {id:"salt",name:"🧂 농도",tip:`<span class="hl">소금 = 소금물 × 농도</span> 이 한 줄만 기억합니다.<br><span class="star"></span>물을 넣거나 증발시켜도 <span class="ul">소금 양은 그대로</span>입니다.<br><span class="star"></span>섞는 문제는 소금물 · 농도 · 소금 3칸 표로 풉니다.<br><span class="star"></span>빠른 길 · <span class="hl">시소법</span>: 섞은 농도에서 양쪽까지의 거리를 구해 비율을 뒤집으면 양의 비율 (10%와 30% → 15%: 거리 5 : 15 → 양 3 : 1)<br><span class="star"></span>소금은 <span class="ul">100%</span>, 물은 <span class="ul">0%</span> 소금물로 보면 넣기도 시소 · 덜어내기는 농도 그대로`},
   {id:"price",name:"🏷️ 원가 · 할인",tip:`<span class="hl">정가 = 원가 × (1 + 이익률)</span>, <span class="hl">판매가 = 정가 × (1 − 할인율)</span><br><span class="star"></span>20% 이익 → ×1.2, 20% 할인 → ×0.8 처럼 <span class="ul">곱하기 한 번</span>으로 바꿉니다.`},
   {id:"speed",name:"🚗 거리 · 속력 · 시간",tip:`<span class="hl">거리 = 속력 × 시간</span> (거 · 속 · 시 3칸 표)<br><span class="star"></span>단위부터 맞춥니다: 분 ↔ 시간, m ↔ km<br><span class="star"></span>마주 보고 걸으면 속력을 <span class="ul">더하고</span>, 기차 통과는 <span class="ul">기차 길이도 더합니다</span>.`},
   {id:"work",name:"🛠️ 일의 양",tip:`<span class="hl">전체 일 = 1</span> 로 둡니다.<br><span class="star"></span>6일 걸리면 하루에 1/6, 12일 걸리면 하루에 1/12<br><span class="star"></span>함께 하면 하루 일한 양을 <span class="ul">더합니다</span>.`},

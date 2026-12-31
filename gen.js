@@ -217,6 +217,20 @@ const GEN = (() => {
 
   // ───────── 농도 ─────────
   const salt = [
+    () => { // 섞고 → 덜고 → 소금(100%) 또는 물(0%) 넣기 · 시소법 응용
+      for (let t = 0; t < 400; t++) {
+        const a = pick([4, 5, 6, 8, 10]), b = pick([12, 15, 18, 20]), x = ri(2, 6) * 100, y = ri(1, 4) * 100;
+        const m = (a * x + b * y) / (x + y); if (!Number.isInteger(m * 2)) continue;
+        const out_ = ri(1, Math.max(1, Math.floor((x + y) / 200))) * 100, rest = x + y - out_, salt = rest * m / 100;
+        const isSalt = Math.random() < .6, add = isSalt ? ri(1, 5) * 10 : ri(1, 4) * 50;
+        const fin = (salt + (isSalt ? add : 0)) / (rest + add) * 100; if (!Number.isInteger(fin * 2) || fin <= 0) continue;
+        const g = gcd(x, y), f2 = v => (Number.isInteger(v) ? v : v.toFixed(1)) + "%";
+        return out(`농도 ${a}%인 소금물 ${x}g과 농도 ${b}%인 소금물 ${y}g을 섞었다. 섞은 소금물에서 ${out_}g을 덜어내고 ${isSalt ? "소금" : "물"} ${add}g을 넣었을 때, 만들어진 소금물의 농도는?`,
+          numCh(fin, [m, fin + 0.5, fin - 0.5, fin + 1], f2, 0.5),
+          `① 섞기 (시소법): 양 ${x / g} : ${y / g} → 거리는 뒤집어 ${y / g} : ${x / g} → ${f2(m)}<br>② 덜어내기: 농도 그대로 ${f2(m)}, 양 ${x + y} → ${rest}g (소금 ${c(salt)}g)<br>③ ${isSalt ? "소금 = 100%" : "물 = 0%"}: (${c(salt)}${isSalt ? " + " + add : ""}) ÷ ${rest + add} × 100 = ${hl(f2(fin))}<br>${st}${isSalt ? "소금" : "물"}도 농도 ${isSalt ? "100%" : "0%"}인 소금물이라고 보면 시소에 올릴 수 있습니다`);
+      }
+      return salt[1]();
+    },
     () => { // 섞어서 만들기 (양 구하기) · 연립 / 시소법
       let a, b, t, T, x; do { a = pick([3, 4, 5, 6, 8]); b = pick([10, 12, 15, 20]); t = ri(a + 1, b - 1); T = ri(3, 12) * 100; x = T * (b - t) / (b - a); } while (!Number.isInteger(x) || x % 10 || t - a === b - t);
       const da = t - a, db = b - t, g = gcd(da, db);
